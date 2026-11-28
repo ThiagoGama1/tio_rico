@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { FormEvent, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { signInWithGoogle } from "@/app/login/actions";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 
@@ -66,7 +65,13 @@ async function requestJson(url: string, body: unknown) {
   }
 }
 
-export function FormLogin({ googleEnabled = false }: { googleEnabled?: boolean }) {
+export function FormLogin({
+  googleEnabled = false,
+  googleAction,
+}: {
+  googleEnabled?: boolean;
+  googleAction?: () => Promise<void>;
+}) {
   const router = useRouter();
   const [step, setStep] = useState<LoginStep>("email");
   const [email, setEmail] = useState("");
@@ -169,64 +174,106 @@ export function FormLogin({ googleEnabled = false }: { googleEnabled?: boolean }
   }
 
   return (
-    <div className="w-full max-w-md s px-4 grid gap-9 items-center">
-      <h1 className="h1 text-center"> Acesso </h1>
+    <div className="w-full max-w-sm space-y-6">
+      <header className="space-y-1.5">
+        <h1 className="h1 text-3xl sm:text-4xl">Acesso</h1>
+        <p className="font-ibm-plex text-sm text-muted-foreground">
+          Entre para acompanhar sua carteira e seus check-ins mensais.
+        </p>
+      </header>
+
       {step === "email" ? (
-        <div className="grid gap-4">
-          <form className="grid gap-6" onSubmit={sendCode}>
-            <Input
-              placeholder="Email"
-              type="email"
-              name="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              disabled={isSubmitting}
-              aria-invalid={Boolean(displayError) && !demoFailed && !oauthErrorMessage}
-            />
-            <div className="grid justify-items-center gap-3">
-              <Button
-                className="w-62"
-                size="lg"
-                type="submit"
-                disabled={isSubmitting || isEnteringDemo}
+        <div className="space-y-5">
+          {googleEnabled && googleAction ? (
+            <>
+              <form action={googleAction}>
+                <Button
+                  size="lg"
+                  type="submit"
+                  variant="outline"
+                  className="h-11 w-full justify-center gap-2.5 rounded-lg border border-(--green-1)/30 bg-card font-k2d text-sm font-medium text-foreground shadow-xs hover:bg-(--green-1)/5"
+                  disabled={isSubmitting || isEnteringDemo}
+                >
+                  <GoogleIcon />
+                  Continuar com Google
+                </Button>
+              </form>
+
+              <div className="relative flex items-center">
+                <div className="flex-1 border-t border-border" />
+                <span className="px-3 font-ibm-plex text-xs text-muted-foreground">
+                  ou entre com e-mail
+                </span>
+                <div className="flex-1 border-t border-border" />
+              </div>
+            </>
+          ) : null}
+
+          <form className="space-y-3" onSubmit={sendCode}>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="login-email"
+                className="block font-k2d text-sm font-medium text-(--green-2)"
               >
-                {isSubmitting ? "Enviando..." : "Gerar código de acesso"}
-              </Button>
-              <Button
-                size="lg"
-                type="button"
-                className="w-62"
-                variant="secondary"
-                onClick={enterDemo}
+                Email
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                name="email"
+                autoComplete="email"
+                placeholder="voce@exemplo.com"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
                 disabled={isSubmitting || isEnteringDemo}
-              >
-                {isEnteringDemo ? "Entrando…" : "Entrar com conta de demonstração"}
-              </Button>
-              <p className="text-center font-k2d text-sm">
-                Explore o Tio Rico com uma carteira de exemplo, sem cadastro.
+                aria-invalid={Boolean(displayError) && !demoFailed && !oauthErrorMessage}
+                className="h-11 w-full rounded-lg border border-(--green-1)/40 bg-card px-3.5 font-ibm-plex text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus-visible:border-(--green-1) focus-visible:ring-2 focus-visible:ring-(--green-1)/25 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20"
+              />
+            </div>
+
+            <Button
+              size="lg"
+              type="submit"
+              className="h-11 w-full rounded-lg font-k2d text-sm font-semibold shadow-xs"
+              disabled={isSubmitting || isEnteringDemo}
+            >
+              {isSubmitting ? "Enviando..." : "Gerar código de acesso"}
+            </Button>
+          </form>
+
+          {displayError ? (
+            <p
+              role="alert"
+              aria-live="polite"
+              className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-center font-ibm-plex text-xs text-destructive"
+            >
+              {displayError}
+            </p>
+          ) : null}
+
+          <section className="space-y-3 rounded-xl border border-(--green-1)/20 bg-(--green-1)/[0.04] p-4">
+            <div className="space-y-1">
+              <p className="font-k2d text-sm font-semibold text-(--green-2)">
+                Quer só testar a plataforma?
+              </p>
+              <p className="font-ibm-plex text-xs leading-relaxed text-muted-foreground">
+                Explore uma carteira de exemplo isolada, sem criar conta.
               </p>
             </div>
-          </form>
-          {googleEnabled ? (
-            <form action={signInWithGoogle} className="grid justify-items-center">
-              <Button
-                size="lg"
-                type="submit"
-                variant="outline"
-                className="w-62 justify-center border border-(--green-1) font-k2d text-sm text-foreground"
-                disabled={isSubmitting || isEnteringDemo}
-              >
-                <GoogleIcon />
-                Continuar com Google
-              </Button>
-            </form>
-          ) : null}
-          <p aria-live="polite" className="text-center text-sm text-red-600">
-            {displayError}
-          </p>
-          <p className="text-center font-k2d text-xs text-muted-foreground">
+            <Button
+              size="lg"
+              type="button"
+              variant="outline"
+              className="h-10 w-full justify-center rounded-lg border border-(--green-1)/35 bg-card font-k2d text-sm font-medium text-(--green-2) shadow-xs hover:bg-(--green-1)/10"
+              onClick={enterDemo}
+              disabled={isSubmitting || isEnteringDemo}
+            >
+              {isEnteringDemo ? "Entrando…" : "Entrar com conta de demonstração"}
+            </Button>
+          </section>
+
+          <p className="text-center font-ibm-plex text-xs text-muted-foreground">
             Ao continuar, consulte nossa{" "}
             <Link
               href="/privacidade"
@@ -238,49 +285,66 @@ export function FormLogin({ googleEnabled = false }: { googleEnabled?: boolean }
           </p>
         </div>
       ) : (
-        <form className="grid justify-items-center gap-5" onSubmit={verifyCode}>
-          <p aria-live="polite" className="text-center text-sm text-(--green-2)">
-            {message}
-          </p>
-          <p className="text-center font-k2d text-sm text-muted">
-            Não chegou? Confira o spam.
-          </p>
-          <Input
-            variant="square"
-            placeholder="Código de verificação"
-            name="code"
-            size={CODE_LENGTH}
-            type="text"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            value={code}
-            onValueChange={(value) => setCode(value.replace(/\D/g, ""))}
-            disabled={isSubmitting}
-            aria-invalid={Boolean(displayError)}
-          />
+        <form className="space-y-5" onSubmit={verifyCode}>
+          <div className="space-y-1">
+            <p aria-live="polite" className="font-ibm-plex text-sm text-(--green-2)">
+              {message}
+            </p>
+            <p className="font-ibm-plex text-xs text-muted-foreground">
+              Não chegou? Confira a caixa de spam.
+            </p>
+          </div>
+
+          <div className="flex justify-center py-1">
+            <Input
+              variant="square"
+              placeholder="Código de verificação"
+              name="code"
+              size={CODE_LENGTH}
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={code}
+              onValueChange={(value) => setCode(value.replace(/\D/g, ""))}
+              disabled={isSubmitting}
+              aria-invalid={Boolean(displayError)}
+            />
+          </div>
+
           <Button
             size="lg"
             type="submit"
+            className="h-11 w-full rounded-lg font-k2d text-sm font-semibold shadow-xs"
             disabled={isSubmitting || code.length !== CODE_LENGTH}
           >
             {isSubmitting ? "Verificando..." : "Enviar código"}
           </Button>
-          <button
-            className="font-k2d text-sm underline"
-            type="button"
-            onClick={() => {
-              setStep("email");
-              setCode("");
-              setError("");
-              setMessage("");
-            }}
-            disabled={isSubmitting}
-          >
-            Usar outro e-mail
-          </button>
-          <p aria-live="polite" className="text-center text-sm text-red-600">
-            {displayError}
-          </p>
+
+          {displayError ? (
+            <p
+              role="alert"
+              aria-live="polite"
+              className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-center font-ibm-plex text-xs text-destructive"
+            >
+              {displayError}
+            </p>
+          ) : null}
+
+          <div className="text-center">
+            <button
+              className="font-k2d text-sm text-(--green-2) underline underline-offset-4 hover:text-foreground"
+              type="button"
+              onClick={() => {
+                setStep("email");
+                setCode("");
+                setError("");
+                setMessage("");
+              }}
+              disabled={isSubmitting}
+            >
+              Usar outro e-mail
+            </button>
+          </div>
         </form>
       )}
     </div>
