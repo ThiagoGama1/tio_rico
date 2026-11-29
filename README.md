@@ -46,7 +46,7 @@ O motor fica em [`motor/`](motor/). São funções puras (recebem dados e devolv
 
 - **Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 + shadcn/ui**
 - **PostgreSQL + Prisma 7** para perfis, carteiras e histórico
-- **Auth.js v5** com conta de demonstração e login por código no e-mail (Resend)
+- **Auth.js v5** com login pelo Google e conta de demonstração
 - **API do Banco Central (SGS)** para Selic, CDI e IPCA
 - **Vercel AI SDK + Gemini** para a explicação em JSON estruturado
 - **Firecrawl** para notícias econômicas recentes
@@ -60,7 +60,7 @@ app/                 páginas e rotas da API (Next.js App Router)
 components/          telas (pages/) e componentes de interface (ui/)
 lib/
   ai/                montagem do contexto e chamada da IA
-  auth/              Auth.js, conta demo e login por código
+  auth/              Auth.js, Google e conta demo
   history/           evolução da carteira entre check-ins
   integrations/      Banco Central e Firecrawl
   motor/             conversão dos dados do app para o formato do motor

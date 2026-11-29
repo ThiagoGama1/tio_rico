@@ -80,8 +80,8 @@ Configure as variáveis em **Vercel Dashboard → Settings → Environment Varia
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Sim (se Google) | Production, Preview, Development | `AIza...` | Chave privada da API Google Gemini. Obrigatória quando `AI_PROVIDER="google"` (o alias `GEMINI_API_KEY` também é aceito). |
 | `FIRECRAWL_API_KEY` | Opcional | Production, Preview, Development | `fc-...` | Coleta de notícias econômicas brasileiras. Se ausente, a análise continua normalmente em modo degradado sem notícias. |
 | `AUTH_SECRET` | Sim | Production, Preview, Development | Gerado por `npx auth secret` | Segredo usado pelo Auth.js v5 para assinar o cookie de sessão JWT. |
-| `AUTH_RESEND_KEY` | Sim (para login por e-mail) | Production, Preview, Development | `re_...` | Chave da API Resend para envio do código de login por e-mail (`/api/session/email`). |
-| `AUTH_EMAIL_FROM` | Sim (para login por e-mail) | Production, Preview, Development | `Tio Rico <onboarding@resend.dev>` | Remetente verificado na Resend para os e-mails de login. Sem domínio próprio, `onboarding@resend.dev` entrega apenas ao e-mail da conta Resend. |
+| `AUTH_GOOGLE_ID` | Sim (para login com Google) | Production, Preview, Development | `...apps.googleusercontent.com` | Client ID OAuth 2.0 do Google. Sem ele (ou sem o secret), o login mostra só a conta de demonstração. |
+| `AUTH_GOOGLE_SECRET` | Sim (para login com Google) | Production, Preview, Development | `GOCSPX-...` | Client secret OAuth 2.0 do Google. |
 
 > **Observações:**
 > - A API do **Banco Central (BCB SGS)** é pública e **não exige chave**.
@@ -166,7 +166,7 @@ Exemplo de resposta saudável:
   "checks": {
     "database": { "configured": true, "connected": true, "latencyMs": 42 },
     "ai": { "configured": true, "provider": "anthropic" },
-    "auth": { "configured": true, "emailLoginConfigured": true },
+    "auth": { "configured": true, "googleLoginConfigured": true },
     "firecrawl": { "configured": true },
     "bcb": { "configured": true }
   }

@@ -7,8 +7,6 @@ Todas as respostas são JSON com `Cache-Control: no-store`. As rotas marcadas co
 | `GET/POST /api/auth/[...nextauth]` | Público | Rotas internas do Auth.js |
 | `GET/DELETE /api/session` | Público | Mostra a sessão atual ou faz logout |
 | `POST /api/session/demo` | Público | Cria uma cópia da conta de demonstração e entra nela. Limite de 10 por IP por hora |
-| `POST /api/session/email` | Público | Envia o código de login por e-mail. Limite de 1 por minuto por e-mail e 10 por hora por IP |
-| `POST /api/session/email/verify` | Público | Confere o código e cria a sessão. Após 5 erros o código é descartado |
 | `GET/POST/PATCH /api/profile` | Sessão | Perfil do investidor: dados, metas e alocação-alvo |
 | `GET/POST /api/portfolio/assets` | Sessão | Lista ou adiciona investimentos da carteira |
 | `GET/PATCH/DELETE /api/portfolio/assets/[id]` | Sessão | Consulta, edita ou remove um investimento |

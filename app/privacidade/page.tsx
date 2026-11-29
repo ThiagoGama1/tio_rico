@@ -46,9 +46,9 @@ export default function PrivacidadePage() {
           <h2 className="h4">2. Dados que coletamos</h2>
           <ul className="list-disc space-y-2 pl-5 font-ibm-plex text-sm leading-6 text-foreground/90">
             <li>
-              <strong>Dados de autenticação:</strong> ao entrar com Google OAuth
-              ou com código por e-mail, recebemos apenas seu endereço de e-mail
-              e nome básico de exibição para identificar sua conta.
+              <strong>Dados de autenticação:</strong> ao entrar com Google OAuth,
+              recebemos apenas seu endereço de e-mail e nome básico de exibição
+              para identificar sua conta.
             </li>
             <li>
               <strong>Dados de carteira e perfil:</strong> perfil de risco,
@@ -72,8 +72,8 @@ export default function PrivacidadePage() {
               aderência e evolução da carteira no banco de dados PostgreSQL.
             </li>
             <li>
-              Integrar autenticação via Google OAuth ou envio de código por
-              e-mail via Resend, além de consultar séries públicas do Banco
+              Integrar autenticação via Google OAuth, além de consultar séries
+              públicas do Banco
               Central (BCB SGS) e gerar explicações educacionais via modelos de
               IA para o próprio titular da conta.
             </li>

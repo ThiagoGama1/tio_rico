@@ -201,7 +201,7 @@ describe("aplicarValidadeDemo", () => {
 
   it("never touches regular sessions", () => {
     const token = { sub: "u2" };
-    expect(aplicarValidadeDemo(token, "email-code", agora)).toEqual(token);
+    expect(aplicarValidadeDemo(token, "google", agora)).toEqual(token);
     expect(aplicarValidadeDemo(token, undefined, agora + 10 * DEMO_TTL_MS)).toEqual(token);
   });
 });
