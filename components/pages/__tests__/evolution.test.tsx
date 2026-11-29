@@ -88,4 +88,21 @@ describe("Evolution (evolução)", () => {
     await screen.findByRole("region", { name: "Resumo da evolução" });
     expect(screen.getByRole("button", { name: "Ver check-ins" }).getAttribute("href")).toBe("/check-ins");
   });
+
+  it("renderiza marcadores circulares fora do SVG e alinhados ao centro das colunas", async () => {
+    mockFetch([{ url: "/api/portfolio/evolution", body: EVOLUCAO_RESPOSTA }]);
+    render(<Evolution />);
+
+    const svg = await screen.findByRole("img", {
+      name: "Linha de evolução do patrimônio por check-in",
+    });
+    expect(svg.querySelectorAll("circle")).toHaveLength(0);
+
+    const pontos = screen.getAllByTestId("evolution-point");
+    expect(pontos).toHaveLength(2);
+    expect(pontos[0].style.left).toBe("25%");
+    expect(pontos[1].style.left).toBe("75%");
+    expect(screen.getByText("OUT/2026")).toBeTruthy();
+    expect(screen.getByText("NOV/2026")).toBeTruthy();
+  });
 });

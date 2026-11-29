@@ -143,16 +143,26 @@ function PortfolioChart({ evolution }: { evolution: PortfolioEvolutionResult }) 
     const values = points.map((point) => point.totalValueCents);
     const min = Math.min(...values);
     const max = Math.max(...values);
-    const horizontalPadding = 7;
-    const verticalPadding = 10;
-    const range = max - min || 1;
+    const verticalPadding = 12;
+    const range = max - min;
 
-    return points
-      .map((point, index) => {
-        const x = horizontalPadding + (index / (points.length - 1)) * (100 - horizontalPadding * 2);
-        const y = 100 - verticalPadding - ((point.totalValueCents - min) / range) * (100 - verticalPadding * 2);
-        return { id: point.checkInId, x, y };
-      });
+    return points.map((point, index) => {
+      const x = ((index + 0.5) / points.length) * 100;
+      const y =
+        range === 0
+          ? 50
+          : 100 -
+            verticalPadding -
+            ((point.totalValueCents - min) / range) * (100 - verticalPadding * 2);
+
+      return {
+        id: point.checkInId,
+        x,
+        y,
+        label: monthLabel(point.referenceMonth),
+        formattedValue: formatCentsBRL(point.totalValueCents),
+      };
+    });
   }, [points]);
 
   if (points.length === 0) {
@@ -179,53 +189,100 @@ function PortfolioChart({ evolution }: { evolution: PortfolioEvolutionResult }) 
     );
   }
 
-  const coordinates = chart?.map((point) => `${point.x},${point.y}`).join(" ") ?? "";
+  if (!chart) return null;
+
+  const coordinates = chart.map((point) => `${point.x},${point.y}`).join(" ");
 
   return (
-    <div className="mt-5">
-      <div className="relative h-52 overflow-hidden rounded-xl border border-border bg-background px-3 py-4 sm:h-60">
-        <svg
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          className="h-full w-full overflow-visible"
-          role="img"
-          aria-label="Linha de evolução do patrimônio por check-in"
-        >
-          <line x1="7" x2="93" y1="90" y2="90" className="stroke-border" vectorEffect="non-scaling-stroke" />
-          <line x1="7" x2="93" y1="50" y2="50" className="stroke-border/70" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
-          <polyline
-            points={coordinates}
-            fill="none"
-            className="stroke-primary"
-            strokeWidth="2.5"
-            vectorEffect="non-scaling-stroke"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {chart?.map((point) => (
-            <circle
-              key={point.id}
-              cx={point.x}
-              cy={point.y}
-              r="1.8"
-              className="fill-card stroke-primary"
-              strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-        </svg>
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 xl:grid-cols-4">
-        {points.map((point) => (
-          <div key={point.checkInId} className="min-w-0">
-            <p className="font-intel text-xs tracking-[0.06em] text-(--green-1)">
-              {monthLabel(point.referenceMonth)}
-            </p>
-            <p className="mt-1 truncate font-k2d text-sm font-medium text-foreground">
-              {formatCentsBRL(point.totalValueCents)}
-            </p>
+    <div className="mt-5 overflow-x-auto">
+      <div
+        style={
+          points.length > 2 ? { minWidth: `${points.length * 96}px` } : undefined
+        }
+      >
+        <div className="rounded-xl border border-border bg-background px-2 py-4">
+          <div className="relative h-44 w-full sm:h-52">
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              className="h-full w-full overflow-visible"
+              role="img"
+              aria-label="Linha de evolução do patrimônio por check-in"
+            >
+              <line
+                x1="0"
+                x2="100"
+                y1="12"
+                y2="12"
+                className="stroke-border/60"
+                strokeDasharray="3 4"
+                vectorEffect="non-scaling-stroke"
+              />
+              <line
+                x1="0"
+                x2="100"
+                y1="50"
+                y2="50"
+                className="stroke-border/60"
+                strokeDasharray="3 4"
+                vectorEffect="non-scaling-stroke"
+              />
+              <line
+                x1="0"
+                x2="100"
+                y1="88"
+                y2="88"
+                className="stroke-border"
+                vectorEffect="non-scaling-stroke"
+              />
+              {chart.map((point) => (
+                <line
+                  key={`guide-${point.id}`}
+                  x1={point.x}
+                  x2={point.x}
+                  y1={point.y}
+                  y2="96"
+                  className="stroke-border/60"
+                  strokeDasharray="2 3"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+              <polyline
+                points={coordinates}
+                fill="none"
+                className="stroke-primary"
+                strokeWidth="2.5"
+                vectorEffect="non-scaling-stroke"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {chart.map((point) => (
+              <span
+                key={point.id}
+                data-testid="evolution-point"
+                title={`${point.label}: ${point.formattedValue}`}
+                style={{ left: `${point.x}%`, top: `${point.y}%` }}
+                className="absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-card shadow-xs"
+              />
+            ))}
           </div>
-        ))}
+        </div>
+        <div
+          className="mt-3 grid border border-transparent px-2"
+          style={{ gridTemplateColumns: `repeat(${chart.length}, minmax(0, 1fr))` }}
+        >
+          {chart.map((point) => (
+            <div key={point.id} className="min-w-0 px-1 text-center">
+              <p className="font-intel text-xs tracking-[0.06em] text-(--green-1)">
+                {point.label}
+              </p>
+              <p className="mt-1 whitespace-nowrap font-k2d text-xs font-medium text-foreground sm:text-sm">
+                {point.formattedValue}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -357,8 +414,8 @@ function EvolutionContent({ data }: { data: EvolutionResponse }) {
         />
       </section>
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)]">
-        <Card className="p-6">
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(22rem,0.85fr)]">
+        <Card className="min-w-0 p-6">
           <div>
             <h2 className="font-k2d text-2xl font-semibold text-foreground">
               Linha temporal por check-in
