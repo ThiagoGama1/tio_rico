@@ -24,8 +24,6 @@ const ENV_KEYS = [
   "GEMINI_API_KEY",
   "FIRECRAWL_API_KEY",
   "AUTH_SECRET",
-  "AUTH_RESEND_KEY",
-  "AUTH_EMAIL_FROM",
   "AUTH_GOOGLE_ID",
   "AUTH_GOOGLE_SECRET",
 ] as const;
@@ -81,7 +79,6 @@ describe("GET /api/health", () => {
       },
       auth: {
         configured: false,
-        emailLoginConfigured: false,
         googleLoginConfigured: false,
       },
       firecrawl: {
@@ -118,7 +115,6 @@ describe("GET /api/health", () => {
     process.env.ANTHROPIC_API_KEY = "sk-ant-secret-key-12345";
     process.env.FIRECRAWL_API_KEY = "fc-secret-key-98765";
     process.env.AUTH_SECRET = "super-secret-auth-token-value";
-    process.env.AUTH_RESEND_KEY = "re_secret_resend_token";
     process.env.AUTH_GOOGLE_ID = "google-client-id-123";
     process.env.AUTH_GOOGLE_SECRET = "google-client-secret-top";
 
@@ -145,7 +141,6 @@ describe("GET /api/health", () => {
     });
     expect(body.checks.auth).toEqual({
       configured: true,
-      emailLoginConfigured: true,
       googleLoginConfigured: true,
     });
     expect(body.checks.firecrawl).toEqual({ configured: true });
@@ -157,12 +152,11 @@ describe("GET /api/health", () => {
     expect(rawText).not.toContain("sk-ant-secret-key-12345");
     expect(rawText).not.toContain("fc-secret-key-98765");
     expect(rawText).not.toContain("super-secret-auth-token-value");
-    expect(rawText).not.toContain("re_secret_resend_token");
     expect(rawText).not.toContain("google-client-secret-top");
     expect(rawText).not.toContain("postgresql://");
   });
 
-  it("auto-detects Google AI provider via GEMINI_API_KEY alias and treats Firecrawl and Resend as optional", async () => {
+  it("auto-detects Google AI provider via GEMINI_API_KEY alias and treats Firecrawl as optional", async () => {
     mockIsDatabaseConfigured.mockReturnValue(true);
     mockQueryRaw.mockResolvedValue([{ "?column?": 1 }]);
     process.env.GEMINI_API_KEY = "gemini-secret-alias-key";
@@ -181,7 +175,6 @@ describe("GET /api/health", () => {
     });
     expect(body.checks.auth).toEqual({
       configured: true,
-      emailLoginConfigured: false,
       googleLoginConfigured: false,
     });
     expect(body.checks.firecrawl).toEqual({ configured: false });
@@ -203,7 +196,6 @@ describe("GET /api/health", () => {
     expect(softBody.status).toBe("degraded");
     expect(softBody.checks.auth).toEqual({
       configured: false,
-      emailLoginConfigured: false,
       googleLoginConfigured: false,
     });
 

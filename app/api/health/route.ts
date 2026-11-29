@@ -22,7 +22,6 @@ interface AiHealthCheck {
 
 interface AuthHealthCheck {
   configured: boolean;
-  emailLoginConfigured: boolean;
   googleLoginConfigured: boolean;
 }
 
@@ -260,7 +259,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const ai = checkAiHealth();
   const auth: AuthHealthCheck = {
     configured: Boolean(process.env.AUTH_SECRET?.trim()),
-    emailLoginConfigured: Boolean(process.env.AUTH_RESEND_KEY?.trim()),
     googleLoginConfigured: isGoogleAuthConfigured(),
   };
   const firecrawl = {

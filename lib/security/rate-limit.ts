@@ -60,11 +60,6 @@ export async function limiteEsgotado(
   return linha.resetAt > new Date() && linha.count >= limite;
 }
 
-/** Clears the counter for `chave` (e.g. after a successful login). */
-export async function zerarLimite(chave: string): Promise<void> {
-  await getPrisma().rateLimit.deleteMany({ where: { key: chave } });
-}
-
 /** Deletes rows whose window already ended. Returns how many were removed. */
 export async function apagarLimitesVencidos(): Promise<number> {
   const { count } = await getPrisma().rateLimit.deleteMany({
