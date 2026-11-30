@@ -40,7 +40,7 @@ O motor fica em [`motor/`](motor/). São funções puras (recebem dados e devolv
 - **Aderência de 0 a 100**, calculada como `100 − Σ|desvios| / 2`, antes e depois do aporte.
 - **Rendimento nominal e real.** O real é calculado pela equação de Fisher, descontando o IPCA.
 - **Projeção** de patrimônio mês a mês e de quantos meses faltam para atingir uma meta.
-- **Questionário de perfil** (objetivo, prazo, experiência e reação a uma queda) que sugere o perfil de risco.
+- **Questionário de perfil** (objetivo, prazo, experiência e reação a uma queda) que sugere o perfil de risco. No site, fica na primeira etapa do onboarding ("Responda 4 perguntas") e já preenche a carteira-alvo da etapa 3.
 
 ## Stack
 

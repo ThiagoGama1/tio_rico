@@ -14,6 +14,8 @@ import { lerRascunho, salvarRascunho } from "@/lib/onboarding/rascunho";
 import { cn } from "@/lib/utils";
 import { RISK_PROFILES, type RiskProfile } from "@/lib/types/domain";
 
+import { ProfileQuiz, type QuizResult } from "./profileQuiz";
+
 type OnboardingFirstStepProps = {
   email: string;
 };
@@ -116,6 +118,9 @@ export function OnboardingFirstStep({ email }: OnboardingFirstStepProps) {
   const [monthlyIncome, setMonthlyIncome] = useState("");
   const [nameError, setNameError] = useState("");
   const [incomeError, setIncomeError] = useState("");
+  // Sugestão do questionário: perfil + carteira-alvo dele, usada para preencher a etapa 3 (#40).
+  const [suggestion, setSuggestion] = useState<QuizResult["targetAllocation"] | null>(null);
+  const [suggestedProfile, setSuggestedProfile] = useState<RiskProfile | null>(null);
 
   // Voltar para esta etapa (ou retomar depois de "Terminar depois") restaura o rascunho (#64).
   useEffect(() => {
@@ -125,6 +130,11 @@ export function OnboardingFirstStep({ email }: OnboardingFirstStepProps) {
     if (isRiskProfile(draft.riskProfile)) setRiskProfile(draft.riskProfile);
     if (Number.isInteger(draft.horizonMonths)) setHorizonMonths(String(draft.horizonMonths));
     if (typeof draft.monthlyIncome === "string") setMonthlyIncome(draft.monthlyIncome);
+    const saved = draft.suggestedAllocation as { profile?: unknown; allocation?: unknown } | undefined;
+    if (saved && isRiskProfile(saved.profile) && saved.allocation && typeof saved.allocation === "object") {
+      setSuggestedProfile(saved.profile);
+      setSuggestion(saved.allocation as QuizResult["targetAllocation"]);
+    }
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
@@ -155,6 +165,11 @@ export function OnboardingFirstStep({ email }: OnboardingFirstStepProps) {
       riskProfile,
       horizonMonths: Number(horizonMonths),
       monthlyIncome,
+      // Só vale se a pessoa ficou com o perfil que o questionário sugeriu.
+      suggestedAllocation:
+        suggestion && suggestedProfile === riskProfile
+          ? { profile: suggestedProfile, allocation: suggestion }
+          : null,
     });
 
     router.push("/onboarding/metas");
@@ -339,6 +354,13 @@ export function OnboardingFirstStep({ email }: OnboardingFirstStepProps) {
                   })}
                 </div>
               </fieldset>
+              <ProfileQuiz
+                onResult={(result) => {
+                  setRiskProfile(result.profile);
+                  setSuggestedProfile(result.profile);
+                  setSuggestion(result.targetAllocation);
+                }}
+              />
             </Card>
 
             <Card className="rounded-xl p-6 sm:p-8">

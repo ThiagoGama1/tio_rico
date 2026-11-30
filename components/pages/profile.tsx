@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NavigationMenu } from "@/components/ui/navigationMenu";
+import { ProfileQuiz } from "@/components/pages/profileQuiz";
 import { formatCentsBRL } from "@/lib/history/evolution";
 import {
   RISK_PROFILE_LABELS,
@@ -534,6 +535,15 @@ export function Profile() {
               </FieldHint>
             </div>
           </div>
+
+          {/* Questionário de perfil (#40): a sugestão entra no campo "Perfil de risco". */}
+          <ProfileQuiz
+            resultHint="Já marcamos no campo Perfil de risco. Clique em Salvar perfil para confirmar."
+            onResult={(result) => {
+              setDraft((current) => ({ ...current, riskProfile: result.profile }));
+              setMessage("");
+            }}
+          />
 
           {message ? (
             <p

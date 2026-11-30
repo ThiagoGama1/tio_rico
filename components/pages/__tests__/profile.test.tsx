@@ -129,4 +129,29 @@ describe("Profile (perfil)", () => {
     expect(chamadas(fetchSpy, "DELETE", "/api/session")).toHaveLength(1);
     expect(chamadas(fetchSpy, "PATCH", "/api/profile")).toHaveLength(0);
   });
+
+  it("questionário (#40): marca o perfil sugerido no campo e salva com ele", async () => {
+    const fetchSpy = mockFetch([
+      CARREGAR,
+      { method: "POST", url: "/api/motor/perfil", body: { tipo: "conservador", pontos: 2, alvoSugerido: {} } },
+      { method: "PATCH", url: "/api/profile", body: { profile: { ...PERFIL, riskProfile: "conservador" } } },
+    ]);
+    const user = userEvent.setup();
+    render(<Profile />, { wrapper: ThemeProvider });
+
+    await screen.findByLabelText("Nome");
+    await user.click(screen.getByRole("button", { name: "Responda 4 perguntas" }));
+    await user.click(screen.getByLabelText("Preservar o que já tenho"));
+    await user.click(screen.getByLabelText("Em até 1 ano"));
+    await user.click(screen.getByLabelText("Nunca investi"));
+    await user.click(screen.getByLabelText("Venderia uma parte"));
+    await user.click(screen.getByRole("button", { name: "Ver perfil sugerido" }));
+
+    expect(await screen.findByText(/Clique em Salvar perfil para confirmar/)).toBeTruthy();
+    expect((screen.getByLabelText("Perfil de risco") as HTMLSelectElement).value).toBe("conservador");
+
+    await user.click(screen.getAllByRole("button", { name: "Salvar perfil" })[0]);
+    await waitFor(() => expect(chamadas(fetchSpy, "PATCH", "/api/profile")).toHaveLength(1));
+    expect(chamadas(fetchSpy, "PATCH", "/api/profile")[0].body).toMatchObject({ riskProfile: "conservador" });
+  });
 });

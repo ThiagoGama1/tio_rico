@@ -127,4 +127,34 @@ describe("OnboardingThirdStep", () => {
     expect(screen.getByDisplayValue("40")).toBeTruthy();
     expect(screen.getByText("100%")).toBeTruthy();
   });
+
+  it("vem preenchida com a carteira sugerida pelo questionário da etapa 1 (#40)", async () => {
+    sessionStorage.setItem(
+      ONBOARDING_DRAFT_KEY,
+      JSON.stringify({
+        ...VALID_DRAFT,
+        suggestedAllocation: { profile: "moderado", allocation: { renda_fixa_pos: 60, acoes: 40 } },
+      }),
+    );
+    render(<OnboardingThirdStep />);
+
+    expect(await screen.findByText(/referência do perfil Moderado/)).toBeTruthy();
+    expect((screen.getByLabelText("Renda fixa pós-fixada") as HTMLInputElement).value).toBe("60");
+    expect((screen.getByLabelText("Ações (Brasil)") as HTMLInputElement).value).toBe("40");
+    expect(screen.getByText("100%")).toBeTruthy();
+  });
+
+  it("ignora a sugestão se o perfil escolhido for outro", () => {
+    sessionStorage.setItem(
+      ONBOARDING_DRAFT_KEY,
+      JSON.stringify({
+        ...VALID_DRAFT,
+        suggestedAllocation: { profile: "arrojado", allocation: { acoes: 100 } },
+      }),
+    );
+    render(<OnboardingThirdStep />);
+
+    expect((screen.getByLabelText("Ações (Brasil)") as HTMLInputElement).value).toBe("");
+    expect(screen.queryByText(/referência do perfil/)).toBeNull();
+  });
 });
