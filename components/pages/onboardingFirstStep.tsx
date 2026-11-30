@@ -311,7 +311,7 @@ export function OnboardingFirstStep({ email }: OnboardingFirstStepProps) {
                         className={cn(
                           "cursor-pointer rounded-lg border p-5 transition",
                           isSelected
-                            ? "border-(--green-1) bg-primary/5 ring-1 ring-(--green-1)"
+                            ? "border-(--green-1) bg-primary/5 ring-1 ring-(--green-1) dark:bg-primary/15"
                             : "border-border hover:border-(--green-1)/50",
                         )}
                       >

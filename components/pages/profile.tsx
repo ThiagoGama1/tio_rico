@@ -5,7 +5,6 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ui/themeToggle";
 import { Card } from "@/components/ui/card";
 import { NavigationMenu } from "@/components/ui/navigationMenu";
 import { formatCentsBRL } from "@/lib/history/evolution";
@@ -127,8 +126,6 @@ function ProfileHeader({
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
-        {/* troca de tema também aqui, para quem já está logado (o login é a página inicial) */}
-        <ThemeToggle />
         {showAction && !hasProfile ? (
           <Button
             render={<Link href="/onboarding" />}

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { Button } from "./button";
+import { ThemeToggle } from "./themeToggle";
 
 const navigationItems = [
   { href: "/overview", label: "Visão geral" },
@@ -44,7 +45,9 @@ function NavigationItems({
               aria-current={isCurrentPage ? "page" : undefined}
               className={cn(
                 "justify-start px-2 w-36 text-left h1 font-medium text-[1rem]",
-                isCurrentPage && "text-primary",
+                // no escuro, igual à lógica do claro: itens neutros (cinza) e só o ativo em verde
+                "dark:text-muted",
+                isCurrentPage && "text-primary dark:text-(--green-1)",
               )}
             >
               {item.label}
@@ -90,17 +93,20 @@ export function NavigationMenu() {
           >
             TIO RICO
           </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
-            aria-expanded={isOpen}
-            aria-controls="menu-principal-celular"
-            onClick={() => setIsOpen((open) => !open)}
-          >
-            {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </Button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={isOpen}
+              aria-controls="menu-principal-celular"
+              onClick={() => setIsOpen((open) => !open)}
+            >
+              {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            </Button>
+          </div>
         </div>
         {isOpen ? (
           <nav
@@ -118,15 +124,20 @@ export function NavigationMenu() {
       </div>
 
       <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col bg-background px-10 py-18 lg:flex">
-        <Link
-          href="/overview"
-          className="font-k2d text-[2rem] leading-none font-bold tracking-tight text-(--green-2) dark:text-(--green-1)"
-        >
-          TIO RICO
-          <span className="mt-4 block font-intel text-xl font-normal tracking-[0.08em] text-muted">
-            INVESTIMENTOS
-          </span>
-        </Link>
+        <div className="flex items-start justify-between gap-2">
+          <Link
+            href="/overview"
+            className="font-k2d text-[2rem] leading-none font-bold tracking-tight text-(--green-2) dark:text-(--green-1)"
+          >
+            TIO RICO
+            <span className="mt-4 block font-intel text-xl font-normal tracking-[0.08em] text-muted">
+              INVESTIMENTOS
+            </span>
+          </Link>
+          {/* no topo, ao lado da marca: não depende da altura da tela (embaixo ele
+              ficava por cima de "Perfil" em janelas baixas) */}
+          <ThemeToggle className="-mr-2" />
+        </div>
 
         <nav aria-label="Navegação principal" className="mt-22">
           <NavigationItems pathname={pathname} className="flex h-[60dvh] flex-col gap-10" />

@@ -10,7 +10,7 @@ const buttonVariants = cva(
         default:
           "bg-primary justify-center font-k2d text-secondary dark:text-secondary-foreground shadow-[4px_4px_16px_0.02px_rgba(0,0,0,0.25)] p hover:bg-primary/80 cursor-pointer ",
         outline:
-          "border-primary bg-background justify-start hover:bg-foreground/5  h4 aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 cursor-pointer",
+          "border-primary bg-background justify-start hover:bg-foreground/5  h4 aria-expanded:bg-muted aria-expanded:text-foreground cursor-pointer",
         secondary:
           "bg-secondary-foreground font-k2d justify-center shadow-[4px_4px_16px_0.02px_rgba(0,0,0,0.25)] p text-secondary hover:bg-muted cursor-pointer aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

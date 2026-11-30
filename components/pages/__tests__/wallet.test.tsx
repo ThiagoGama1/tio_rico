@@ -90,7 +90,8 @@ describe("Wallet (carteira)", () => {
       liquidity: "Diária",
     });
     expect(await screen.findByText("CDB 110% CDI")).toBeTruthy();
-  });
+    // digita vários campos com userEvent; com a suíte em paralelo passou de 5 s (limite padrão)
+  }, 15_000);
 
   it("edita um investimento com PATCH na rota dele", async () => {
     const fetchSpy = mockFetch([
