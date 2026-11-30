@@ -119,7 +119,7 @@ export function FormLogin({
               size="lg"
               type="submit"
               variant="outline"
-              className="h-11 w-full justify-center gap-2.5 rounded-lg border border-(--green-1)/30 bg-card font-k2d text-sm font-medium text-foreground shadow-xs hover:bg-(--green-1)/5"
+              className="h-11 w-full justify-center gap-2.5 rounded-xs border border-(--green-1)/30 bg-card font-k2d text-sm font-medium text-foreground shadow-xs hover:bg-(--green-1)/5"
               disabled={isEnteringDemo}
             >
               <GoogleIcon />
