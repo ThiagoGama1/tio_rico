@@ -6,6 +6,7 @@ import {
   applyTheme,
   isTheme,
   resolveTheme,
+  switchTheme,
 } from "@/lib/theme";
 
 function mockSystem(prefersDark: boolean) {
@@ -30,14 +31,14 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("resolveTheme", () => {
   it("usa a escolha salva quando é válida", () => {
-    expect(resolveTheme("dark", false)).toBe("dark");
-    expect(resolveTheme("light", true)).toBe("light");
+    expect(resolveTheme("dark")).toBe("dark");
+    expect(resolveTheme("light")).toBe("light");
   });
 
-  it("sem escolha (ou valor inválido) segue o sistema", () => {
-    expect(resolveTheme(null, true)).toBe("dark");
-    expect(resolveTheme(undefined, false)).toBe("light");
-    expect(resolveTheme("roxo", true)).toBe("dark");
+  it("sem escolha (ou valor inválido) começa claro", () => {
+    expect(resolveTheme(null)).toBe("light");
+    expect(resolveTheme(undefined)).toBe("light");
+    expect(resolveTheme("roxo")).toBe("light");
   });
 
   it("isTheme só aceita light e dark", () => {
@@ -60,9 +61,31 @@ describe("applyTheme", () => {
   });
 });
 
+describe("switchTheme", () => {
+  it("troca sem animação: desliga as transições na troca e religa logo depois", () => {
+    vi.useFakeTimers();
+    switchTheme("dark");
+
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    const style = document.head.querySelector("style[data-theme-switch]");
+    expect(style?.textContent).toContain("transition:none!important");
+
+    vi.runAllTimers();
+    expect(document.head.querySelector("style[data-theme-switch]")).toBeNull();
+    vi.useRealTimers();
+  });
+});
+
 describe("script do <head> (THEME_INIT_SCRIPT)", () => {
-  it("sistema escuro e nada salvo: aplica dark antes da página aparecer", () => {
+  it("sistema escuro e nada salvo: começa claro", () => {
     mockSystem(true);
+    runInitScript();
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(document.documentElement.style.colorScheme).toBe("light");
+  });
+
+  it("escuro salvo: aplica dark antes da página aparecer", () => {
+    localStorage.setItem(THEME_STORAGE_KEY, "dark");
     runInitScript();
     expect(document.documentElement.classList.contains("dark")).toBe(true);
   });

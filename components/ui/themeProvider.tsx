@@ -4,8 +4,8 @@ import { createContext, use, useCallback, useEffect, useMemo, useState } from "r
 
 import {
   applyTheme,
-  isTheme,
   resolveTheme,
+  switchTheme,
   THEME_STORAGE_KEY,
   type Theme,
 } from "@/lib/theme";
@@ -26,7 +26,7 @@ function readStoredTheme(): string | null {
  * componente cliente, e qualquer tela lê com `useTheme()`.
  *
  * `theme` começa `null` no servidor e no primeiro render; depois de montar,
- * resolve o tema (escolha salva ou sistema) e garante a classe no <html>.
+ * resolve o tema (escolha salva ou claro) e garante a classe no <html>.
  */
 
 type ThemeContextValue = {
@@ -43,24 +43,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Reaplica (não só lê) o tema: se o React recriar o <html> no cliente — acontece
     // na página 404 —, a classe que o script do <head> pôs some.
-    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
-    const sync = () => {
-      const resolved = resolveTheme(readStoredTheme(), media?.matches ?? false);
-      applyTheme(resolved);
-      setThemeState(resolved);
-    };
-    sync();
-
-    // Sem escolha salva, acompanha quando o sistema troca de tema.
-    const onSystemChange = () => {
-      if (!isTheme(readStoredTheme())) sync();
-    };
-    media?.addEventListener?.("change", onSystemChange);
-    return () => media?.removeEventListener?.("change", onSystemChange);
+    const resolved = resolveTheme(readStoredTheme());
+    applyTheme(resolved);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage só existe no cliente
+    setThemeState(resolved);
   }, []);
 
   const setTheme = useCallback((next: Theme) => {
-    applyTheme(next);
+    switchTheme(next);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
