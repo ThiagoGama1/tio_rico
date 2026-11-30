@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -61,9 +62,10 @@ const COM_IA: CheckInDetail = {
   },
 };
 
-function pagina(id = "ci-2") {
+function pagina(id = "ci-2", searchParams?: Record<string, string | string[]>) {
   return CheckInDetailPage({
     params: Promise.resolve({ id }),
+    ...(searchParams ? { searchParams: Promise.resolve(searchParams) } : {}),
   } as Parameters<typeof CheckInDetailPage>[0]);
 }
 
@@ -140,5 +142,24 @@ describe("Página de detalhe do check-in", () => {
     expect(screen.getByRole("button", { name: "Voltar aos check-ins" }).getAttribute("href")).toBe(
       "/check-ins",
     );
+  });
+
+  it("não exibe toast de confirmação quando acessado normalmente sem ?criado=1", async () => {
+    render(await pagina());
+
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText("Check-in registrado com sucesso")).toBeNull();
+  });
+
+  it("exibe e permite fechar o toast de confirmação quando chega com ?criado=1", async () => {
+    const user = userEvent.setup();
+    render(await pagina("ci-2", { criado: "1" }));
+
+    expect(screen.getByRole("status")).toBeTruthy();
+    expect(screen.getByText("Check-in registrado com sucesso")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Fechar notificação" }));
+
+    expect(screen.queryByText("Check-in registrado com sucesso")).toBeNull();
   });
 });

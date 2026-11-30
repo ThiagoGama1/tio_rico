@@ -59,4 +59,34 @@ describe("NewCheckInForm", () => {
     expect(await screen.findByText("Perfil de investidor não encontrado.")).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
   });
+
+  it("redireciona direto para a análise do check-in recém-criado com marcador de toast", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ checkIn: { id: "ci-novo-123" } }), { status: 201 }),
+    );
+    const user = userEvent.setup();
+    render(<NewCheckInForm initialPositions={[POSITION]} />);
+
+    await user.click(screen.getByRole("button", { name: /salvar check-in/i }));
+
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith("/check-ins/ci-novo-123?criado=1");
+      expect(router.refresh).toHaveBeenCalled();
+    });
+  });
+
+  it("faz fallback para /check-ins quando a resposta não traz checkIn.id", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({}), { status: 201 }),
+    );
+    const user = userEvent.setup();
+    render(<NewCheckInForm initialPositions={[POSITION]} />);
+
+    await user.click(screen.getByRole("button", { name: /salvar check-in/i }));
+
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith("/check-ins");
+      expect(router.refresh).toHaveBeenCalled();
+    });
+  });
 });

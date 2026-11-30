@@ -31,7 +31,10 @@ type NewCheckInFormProps = {
   initialPositions: PositionDraft[];
 };
 
-type ApiError = { error?: string };
+type CreateCheckInApiResponse = {
+  error?: string;
+  checkIn?: { id?: string };
+};
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -164,13 +167,19 @@ export function NewCheckInForm({ initialPositions }: NewCheckInFormProps) {
           syncPortfolioAssets,
         }),
       });
-      const payload = (await response.json().catch(() => ({}))) as ApiError;
+      const payload = (await response.json().catch(() => ({}))) as CreateCheckInApiResponse;
 
       if (!response.ok) {
         throw new Error(payload.error ?? "Não foi possível salvar o check-in.");
       }
 
-      router.push("/overview");
+      const createdId =
+        typeof payload.checkIn?.id === "string" ? payload.checkIn.id.trim() : "";
+      const destination = createdId
+        ? `/check-ins/${encodeURIComponent(createdId)}?criado=1`
+        : "/check-ins";
+
+      router.push(destination);
       router.refresh();
     } catch (submitError) {
       setError(

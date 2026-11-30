@@ -4,6 +4,7 @@ import { connection } from "next/server";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CheckInCreatedToast } from "@/components/ui/checkInCreatedToast";
 import { NavigationMenu } from "@/components/ui/navigationMenu";
 import { getSessionUser } from "@/lib/auth/session";
 import { isDatabaseConfigured } from "@/lib/db/prisma";
@@ -326,7 +327,13 @@ async function loadCheckInForUser(
   }
 }
 
-function CheckInDetailPageContent({ checkIn }: { checkIn: CheckInDetail }) {
+function CheckInDetailPageContent({
+  checkIn,
+  showCreatedToast = false,
+}: {
+  checkIn: CheckInDetail;
+  showCreatedToast?: boolean;
+}) {
   return (
     <DetailShell>
       <DetailHeader referenceMonth={checkIn.referenceMonth} />
@@ -359,6 +366,7 @@ function CheckInDetailPageContent({ checkIn }: { checkIn: CheckInDetail }) {
       </div>
 
       <PositionsCard checkIn={checkIn} />
+      {showCreatedToast ? <CheckInCreatedToast initialVisible /> : null}
     </DetailShell>
   );
 }
@@ -369,6 +377,11 @@ export default async function CheckInDetailPage(props: PageProps<"/check-ins/[id
 
   // Auth.js is request-bound; defer it, together with the database read, until navigation.
   await connection();
+  const resolvedSearchParams = props.searchParams ? await props.searchParams : undefined;
+  const criadoParam = resolvedSearchParams?.criado;
+  const showCreatedToast =
+    criadoParam === "1" || (Array.isArray(criadoParam) && criadoParam.includes("1"));
+
   const user = await getSessionUser();
   if (!user) {
     redirect("/");
@@ -391,5 +404,10 @@ export default async function CheckInDetailPage(props: PageProps<"/check-ins/[id
 
   if ("notFound" in result) notFound();
 
-  return <CheckInDetailPageContent checkIn={result.checkIn} />;
+  return (
+    <CheckInDetailPageContent
+      checkIn={result.checkIn}
+      showCreatedToast={showCreatedToast}
+    />
+  );
 }
