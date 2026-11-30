@@ -27,6 +27,8 @@ describe("NavigationMenu", () => {
     expect(lateral.className).toContain("hidden");
     expect(lateral.className).toContain("lg:flex");
     expect(lateral.className).toContain("w-72");
+    // telas baixas (ou com zoom): o menu rola para mostrar até "Perfil"
+    expect(lateral.className).toContain("overflow-y-auto");
     const links = within(lateral.querySelector("nav")!).getAllByRole("button").map((b) => b.textContent);
     expect(links).toEqual(ITENS);
 
