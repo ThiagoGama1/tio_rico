@@ -258,7 +258,7 @@ export function OnboardingSecondStep() {
 
   return (
     <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(20rem,28rem)_1fr]">
-      <aside className="hidden min-h-dvh flex-col bg-(--green-2) px-10 py-12 text-white lg:flex">
+      <aside className="hidden min-h-dvh flex-col bg-(--green-2) dark:bg-(--green-4) px-10 py-12 text-white lg:flex">
         <div>
           <p className="font-k2d text-[1.7rem] leading-none font-bold tracking-tight">
             TIO RICO
@@ -269,7 +269,7 @@ export function OnboardingSecondStep() {
         </div>
 
         <div className="mt-16 max-w-72">
-          <p className="font-intel text-xs tracking-[0.08em] text-white/50 uppercase">
+          <p className="font-intel text-xs tracking-[0.08em] text-white/50 dark:text-white/60 uppercase">
             Configuração inicial
           </p>
           <h1 className="mt-5 font-k2d text-4xl leading-tight font-semibold tracking-tight">
@@ -327,7 +327,7 @@ export function OnboardingSecondStep() {
                 Você pode cadastrar agora ou voltar a esta etapa depois.
               </p>
             </div>
-            <span className="shrink-0 rounded-md bg-amber-500/10 px-3 py-2 font-intel text-xs tracking-[0.08em] text-amber-700 uppercase">
+            <span className="shrink-0 rounded-md bg-amber-500/10 px-3 py-2 font-intel text-xs tracking-[0.08em] text-amber-700 dark:text-amber-300 uppercase">
               Opcional
             </span>
           </Card>

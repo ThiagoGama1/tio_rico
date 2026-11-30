@@ -87,7 +87,8 @@ describe("Página de check-ins (lista)", () => {
   it("ação principal: 'Novo check-in' leva ao formulário", async () => {
     render(await CheckInsPage());
 
+    // o botão do cabeçalho saiu em 0e2a347 (correções de estilo); fica só o do corpo da página
     const botoes = screen.getAllByRole("button", { name: "Novo check-in" });
-    expect(botoes.map((b) => b.getAttribute("href"))).toEqual(["/check-ins/new", "/check-ins/new"]);
+    expect(botoes.map((b) => b.getAttribute("href"))).toEqual(["/check-ins/new"]);
   });
 });

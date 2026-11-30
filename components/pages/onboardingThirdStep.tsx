@@ -311,7 +311,7 @@ export function OnboardingThirdStep() {
 
   return (
     <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(20rem,28rem)_1fr]">
-      <aside className="hidden min-h-dvh flex-col bg-(--green-2) px-10 py-12 text-white lg:flex">
+      <aside className="hidden min-h-dvh flex-col bg-(--green-2) dark:bg-(--green-4) px-10 py-12 text-white lg:flex">
         <div>
           <p className="font-k2d text-[1.7rem] leading-none font-bold tracking-tight">
             TIO RICO
@@ -322,7 +322,7 @@ export function OnboardingThirdStep() {
         </div>
 
         <div className="mt-16 max-w-72">
-          <p className="font-intel text-xs tracking-[0.08em] text-white/50 uppercase">
+          <p className="font-intel text-xs tracking-[0.08em] text-white/50 dark:text-white/60 uppercase">
             Configuração inicial
           </p>
           <h1 className="mt-5 font-k2d text-4xl leading-tight font-semibold tracking-tight">

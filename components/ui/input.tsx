@@ -12,7 +12,7 @@ const inputVariants = cva(
       variant: {
         default:
           "w-full rounded-[3px] bg-transparent px-2 py-1 text-sm md:text-sm",
-        square: "size-[25px] rounded-[2px] bg-white p-0 text-center",
+        square: "size-[25px] rounded-[2px] bg-white dark:bg-card p-0 text-center",
       },
     },
     defaultVariants: {
@@ -89,7 +89,7 @@ function SquareInput({
 
   return (
     <div className="flex w-fit flex-col items-start gap-[5px]">
-      <h1 className="h-[18px] w-full font-k2d text-center text-sm font-medium leading-normal text-(--green-2)">
+      <h1 className="h-[18px] w-full font-k2d text-center text-sm font-medium leading-normal text-(--green-2) dark:text-(--green-1)">
         {placeholder}
       </h1>
       <input type="hidden" name={name} value={currentValue} />

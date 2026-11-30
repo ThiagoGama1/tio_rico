@@ -105,7 +105,7 @@ function OverviewMessage({ children }: { children: React.ReactNode }) {
 
 function OverviewShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh bg-[#faf9f7] max-lg:flex-col">
+    <div className="flex min-h-dvh bg-[#faf9f7] dark:bg-background max-lg:flex-col">
       <NavigationMenu />
       <section className="min-w-0 flex-1 px-6 py-8 lg:px-10 lg:py-12 xl:px-14">
         {children}
@@ -303,7 +303,7 @@ export function Overview() {
               <p className="mt-3 max-w-xs font-k2d text-lg text-muted">
                 Atualize a carteira para recalcular aderência e evolução.
               </p>
-              <span className="mt-4 inline-flex rounded bg-[#fff4dc] px-3 py-1 font-intel text-xs tracking-[0.06em] text-[#a26410]">
+              <span className="mt-4 inline-flex rounded bg-[#fff4dc] dark:bg-amber-500/15 px-3 py-1 font-intel text-xs tracking-[0.06em] text-[#a26410] dark:text-amber-300">
                 PENDENTE NESTE MÊS
               </span>
             </Card>

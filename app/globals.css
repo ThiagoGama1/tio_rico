@@ -61,12 +61,14 @@
     @apply text-3xl font-semibold tracking-tight text-(--green-1) font-k2d;
   }
 
+  /* no escuro, --green-2 sobre o fundo dá 3,7:1; --green-1 (verde claro) passa de 9:1.
+     --green-2 continua igual porque também é fundo (barra do onboarding). */
   .h3 {
-    @apply text-2xl font-medium text-(--green-2) font-k2d;
+    @apply text-2xl font-medium text-(--green-2) font-k2d dark:text-(--green-1);
   }
 
   .h4 {
-    @apply text-xl font-medium text-(--green-2) font-k2d;
+    @apply text-xl font-medium text-(--green-2) font-k2d dark:text-(--green-1);
   }
 
   .p {
@@ -122,15 +124,18 @@
 .dark {
   --background: #121813;
   --foreground: #f6faf7;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  /* card/popover: superfície um pouco mais clara que o fundo (antes ficavam brancos
+     com texto claro em cima, ilegível) */
+  --card: #1b241d;
+  --card-foreground: #f6faf7;
+  --popover: #1b241d;
+  --popover-foreground: #f6faf7;
   --primary: #1fad57;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: #f6f6f6;
   --secondary-foreground: #0d0c0c;
-  --muted-foreground: oklch(0.556 0 0);
+  /* cinza dos textos de apoio: o #7b7171 do claro fica abaixo de 4,5:1 no fundo escuro */
+  --muted: #a8a0a0;
   --muted-foreground: oklch(0.708 0 0);
   --green-1: #27db6f;
   --green-2: #198a46;

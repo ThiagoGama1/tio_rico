@@ -10,6 +10,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { Profile } from "@/components/pages/profile";
+// o Perfil tem o botão de tema; no app o ThemeProvider vem do layout.tsx
+import { ThemeProvider } from "@/components/ui/themeProvider";
 import { PERFIL, chamadas, mockFetch } from "@/lib/testing/telas";
 
 const CARREGAR = { url: "/api/profile", body: { profile: PERFIL } };
@@ -23,7 +25,7 @@ afterEach(() => {
 describe("Profile (perfil)", () => {
   it("preenche o formulário com os dados do perfil", async () => {
     mockFetch([CARREGAR]);
-    render(<Profile />);
+    render(<Profile />, { wrapper: ThemeProvider });
 
     expect(((await screen.findByLabelText("Nome")) as HTMLInputElement).value).toBe("Ana Teste");
     expect((screen.getByLabelText("Perfil de risco") as HTMLSelectElement).value).toBe("moderado");
@@ -36,7 +38,7 @@ describe("Profile (perfil)", () => {
 
   it("estado vazio: usuário sem perfil (404) vê o convite para criar", async () => {
     mockFetch([{ url: "/api/profile", status: 404, body: { error: "Perfil não encontrado." } }]);
-    render(<Profile />);
+    render(<Profile />, { wrapper: ThemeProvider });
 
     expect(await screen.findByRole("heading", { name: "Configure seu perfil" })).toBeTruthy();
     expect(
@@ -46,7 +48,7 @@ describe("Profile (perfil)", () => {
 
   it("mostra a mensagem de erro da API ao carregar", async () => {
     mockFetch([{ url: "/api/profile", status: 500, body: { error: "Falha ao consultar o perfil." } }]);
-    render(<Profile />);
+    render(<Profile />, { wrapper: ThemeProvider });
 
     expect(await screen.findByText("Falha ao consultar o perfil.")).toBeTruthy();
   });
@@ -61,7 +63,7 @@ describe("Profile (perfil)", () => {
       },
     ]);
     const user = userEvent.setup();
-    render(<Profile />);
+    render(<Profile />, { wrapper: ThemeProvider });
 
     const nome = await screen.findByLabelText("Nome");
     await user.clear(nome);
@@ -92,7 +94,7 @@ describe("Profile (perfil)", () => {
       { method: "PATCH", url: "/api/profile", status: 400, body: { error: "Dados inválidos para atualização do perfil." } },
     ]);
     const user = userEvent.setup();
-    render(<Profile />);
+    render(<Profile />, { wrapper: ThemeProvider });
     await screen.findByLabelText("Nome");
 
     await user.click(screen.getAllByRole("button", { name: "Salvar perfil" })[0]);
@@ -104,7 +106,7 @@ describe("Profile (perfil)", () => {
   it("não envia e avisa quando a renda é inválida", async () => {
     const fetchSpy = mockFetch([CARREGAR]);
     const user = userEvent.setup();
-    render(<Profile />);
+    render(<Profile />, { wrapper: ThemeProvider });
 
     const renda = await screen.findByLabelText("Renda mensal");
     await user.clear(renda);
@@ -118,7 +120,7 @@ describe("Profile (perfil)", () => {
   it("'Sair da conta' chama DELETE /api/session e volta ao login", async () => {
     const fetchSpy = mockFetch([CARREGAR, { method: "DELETE", url: "/api/session", body: { ok: true } }]);
     const user = userEvent.setup();
-    render(<Profile />);
+    render(<Profile />, { wrapper: ThemeProvider });
     await screen.findByLabelText("Nome");
 
     await user.click(screen.getByRole("button", { name: "Sair da conta" }));

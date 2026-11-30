@@ -140,7 +140,7 @@ export function FormLogin({
 
         <section className="space-y-3 rounded-xs border border-(--green-1)/20 bg-(--green-1)/[0.04] p-4">
           <div className="space-y-1">
-            <p className="font-k2d text-sm font-semibold text-(--green-2)">
+            <p className="font-k2d text-sm font-semibold text-(--green-2) dark:text-(--green-1)">
               Quer só testar a plataforma?
             </p>
             <p className="font-ibm-plex text-xs leading-relaxed text-muted-foreground">
@@ -151,7 +151,7 @@ export function FormLogin({
             size="lg"
             type="button"
             variant="outline"
-            className="h-10 w-full justify-center border border-(--green-1)/35 bg-card font-k2d text-sm font-medium text-(--green-2) shadow-xs hover:bg-(--green-1)/10"
+            className="h-10 w-full justify-center border border-(--green-1)/35 bg-card font-k2d text-sm font-medium text-(--green-2) dark:text-(--green-1) shadow-xs hover:bg-(--green-1)/10"
             onClick={enterDemo}
             disabled={isEnteringDemo}
           >

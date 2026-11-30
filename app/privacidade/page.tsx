@@ -14,7 +14,7 @@ export default function PrivacidadePage() {
       <div className="mx-auto max-w-3xl space-y-8">
         <header className="space-y-3 border-b border-border pb-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="font-k2d text-lg font-bold tracking-tight text-(--green-2)">
+            <span className="font-k2d text-lg font-bold tracking-tight text-(--green-2) dark:text-(--green-1)">
               TIO RICO
             </span>
             <Button
@@ -22,7 +22,7 @@ export default function PrivacidadePage() {
               nativeButton={false}
               variant="outline"
               size="sm"
-              className="w-auto justify-center border border-(--green-1) px-3 font-k2d text-sm text-(--green-2)"
+              className="w-auto justify-center border border-(--green-1) px-3 font-k2d text-sm text-(--green-2) dark:text-(--green-1)"
             >
               Voltar para o login
             </Button>
