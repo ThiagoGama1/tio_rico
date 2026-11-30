@@ -42,6 +42,19 @@ describe("NavigationMenu", () => {
     expect(within(barraCelular).getByRole("button", { name: /Ativar modo/ })).toBeTruthy();
   });
 
+  it("no escuro, só o item ativo fica verde; os demais ficam em cinza", () => {
+    nav.pathname = "/carteira";
+    render(<NavigationMenu />);
+    for (const ativo of screen.getAllByRole("button", { name: "Carteira" })) {
+      expect(ativo.getAttribute("aria-current")).toBe("page");
+      expect(ativo.className).toContain("dark:text-(--green-1)");
+    }
+    for (const outro of screen.getAllByRole("button", { name: "Metas" })) {
+      expect(outro.className).toContain("dark:text-muted");
+      expect(outro.className).not.toContain("dark:text-(--green-1)");
+    }
+  });
+
   it("no escuro, os itens não ganham a caixa cinza (a variante outline não tem fundo só do escuro)", () => {
     render(<NavigationMenu />);
     for (const item of screen.getAllByRole("button", { name: ITENS[0] })) {
