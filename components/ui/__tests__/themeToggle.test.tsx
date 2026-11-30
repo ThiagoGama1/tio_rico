@@ -53,8 +53,16 @@ describe("ThemeToggle", () => {
     expect(isDarkHtml()).toBe(false);
   });
 
-  it("sem escolha salva e sistema escuro: começa escuro", async () => {
+  it("sem escolha salva e sistema escuro: começa claro mesmo assim", async () => {
     mockSystem(true);
+    renderToggle();
+    const button = await screen.findByRole("button", { name: "Ativar modo escuro" });
+    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(isDarkHtml()).toBe(false);
+  });
+
+  it("com escuro salvo, começa escuro", async () => {
+    localStorage.setItem(THEME_STORAGE_KEY, "dark");
     renderToggle();
     const button = await screen.findByRole("button", { name: "Ativar modo claro" });
     expect(button.getAttribute("aria-pressed")).toBe("true");
@@ -101,18 +109,7 @@ describe("ThemeProvider / useTheme", () => {
     expect(isDarkHtml()).toBe(true);
   });
 
-  it("sem escolha salva, acompanha a troca de tema do sistema", () => {
-    const system = mockSystem(false);
-    const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
-    expect(result.current.theme).toBe("light");
-
-    act(() => system.change(true));
-    expect(result.current.theme).toBe("dark");
-    expect(isDarkHtml()).toBe(true);
-  });
-
-  it("com escolha salva, ignora a troca de tema do sistema", () => {
-    localStorage.setItem(THEME_STORAGE_KEY, "light");
+  it("ignora a troca de tema do sistema (o padrão é claro)", () => {
     const system = mockSystem(false);
     const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
 

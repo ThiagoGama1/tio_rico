@@ -3,7 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { applyTheme, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
+import { switchTheme, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 
 import { Button } from "./button";
 import { useOptionalTheme } from "./themeProvider";
@@ -32,7 +32,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       return;
     }
     const next: Theme = isDark ? "light" : "dark";
-    applyTheme(next);
+    switchTheme(next);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
