@@ -27,10 +27,26 @@ describe("NavigationMenu", () => {
     expect(lateral.className).toContain("hidden");
     expect(lateral.className).toContain("lg:flex");
     expect(lateral.className).toContain("w-72");
-    const links = within(lateral).getAllByRole("button").map((b) => b.textContent);
+    const links = within(lateral.querySelector("nav")!).getAllByRole("button").map((b) => b.textContent);
     expect(links).toEqual(ITENS);
 
     expect(sanduiche().closest(".lg\\:hidden")).toBeTruthy();
+  });
+
+  it("botão de tema aparece no menu lateral e na barra do celular", () => {
+    const { container } = render(<NavigationMenu />);
+
+    const lateral = container.querySelector("aside")!;
+    expect(within(lateral).getByRole("button", { name: /Ativar modo/ })).toBeTruthy();
+    const barraCelular = sanduiche().closest(".lg\\:hidden") as HTMLElement;
+    expect(within(barraCelular).getByRole("button", { name: /Ativar modo/ })).toBeTruthy();
+  });
+
+  it("no escuro, os itens não ganham a caixa cinza (a variante outline não tem fundo só do escuro)", () => {
+    render(<NavigationMenu />);
+    for (const item of screen.getAllByRole("button", { name: ITENS[0] })) {
+      expect(item.className).not.toContain("dark:bg-input");
+    }
   });
 
   it("celular: o sanduíche abre e fecha o menu, com aria-label e aria-expanded", async () => {

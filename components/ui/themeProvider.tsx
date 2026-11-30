@@ -78,6 +78,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }
 
+/** Igual ao useTheme, mas devolve null fora do provider em vez de lançar erro. */
+export function useOptionalTheme(): ThemeContextValue | null {
+  return use(ThemeContext);
+}
+
 export function useTheme(): ThemeContextValue {
   const context = use(ThemeContext);
   if (!context) {

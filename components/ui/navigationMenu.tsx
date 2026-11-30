@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 import { Button } from "./button";
+import { ThemeToggle } from "./themeToggle";
 
 const navigationItems = [
   { href: "/overview", label: "Visão geral" },
@@ -44,7 +45,8 @@ function NavigationItems({
               aria-current={isCurrentPage ? "page" : undefined}
               className={cn(
                 "justify-start px-2 w-36 text-left h1 font-medium text-[1rem]",
-                isCurrentPage && "text-primary",
+                // .h4 pinta tudo de --green-1 no escuro; o ativo continua em text-primary, como no claro
+                isCurrentPage && "text-primary dark:text-primary",
               )}
             >
               {item.label}
@@ -90,17 +92,20 @@ export function NavigationMenu() {
           >
             TIO RICO
           </Link>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
-            aria-expanded={isOpen}
-            aria-controls="menu-principal-celular"
-            onClick={() => setIsOpen((open) => !open)}
-          >
-            {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </Button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={isOpen}
+              aria-controls="menu-principal-celular"
+              onClick={() => setIsOpen((open) => !open)}
+            >
+              {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            </Button>
+          </div>
         </div>
         {isOpen ? (
           <nav
@@ -131,6 +136,9 @@ export function NavigationMenu() {
         <nav aria-label="Navegação principal" className="mt-22">
           <NavigationItems pathname={pathname} className="flex h-[60dvh] flex-col gap-10" />
         </nav>
+
+        {/* troca de tema visível em todas as telas logadas */}
+        <ThemeToggle className="mt-auto" />
       </aside>
     </>
   );
