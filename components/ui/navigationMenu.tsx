@@ -123,7 +123,7 @@ export function NavigationMenu() {
         ) : null}
       </div>
 
-      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col bg-background px-10 py-18 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col overflow-y-auto bg-background px-10 py-18 lg:flex">
         <div className="flex items-start justify-between gap-2">
           <Link
             href="/overview"
