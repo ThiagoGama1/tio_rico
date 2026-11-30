@@ -24,6 +24,12 @@ const INVALID_FIELD_CLASSES =
 
 const percentFormatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 
+const PROFILE_TITLES: Record<RiskProfile, string> = {
+  conservador: "Conservador",
+  moderado: "Moderado",
+  arrojado: "Arrojado",
+};
+
 type AllocationField = {
   assetClass: AssetClass;
   label: string;
@@ -164,18 +170,45 @@ export function OnboardingThirdStep() {
   const [allocation, setAllocation] = useState(getInitialAllocation);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [suggestedProfile, setSuggestedProfile] = useState<RiskProfile | null>(null);
 
   // Voltar para esta etapa (ou retomar depois) restaura os percentuais digitados (#64 / #65).
+  // Sem nada digitado, usa a carteira-alvo sugerida pelo questionário da etapa 1 (#40).
   useEffect(() => {
-    const saved = lerRascunho().allocationForm;
-    if (!saved || typeof saved !== "object") return;
+    const draft = lerRascunho();
+    const saved = draft.allocationForm;
     const restored = getInitialAllocation();
-    for (const { assetClass } of ALLOCATION_FIELDS) {
-      const value = (saved as Record<string, unknown>)[assetClass];
-      if (typeof value === "string") restored[assetClass] = value;
+
+    if (saved && typeof saved === "object") {
+      for (const { assetClass } of ALLOCATION_FIELDS) {
+        const value = (saved as Record<string, unknown>)[assetClass];
+        if (typeof value === "string") restored[assetClass] = value;
+      }
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage só existe no cliente
+      setAllocation(restored);
+      return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage só existe no cliente
+
+    const suggestion = draft.suggestedAllocation as
+      | { profile?: unknown; allocation?: unknown }
+      | null
+      | undefined;
+    if (
+      !suggestion ||
+      suggestion.profile !== draft.riskProfile ||
+      !suggestion.allocation ||
+      typeof suggestion.allocation !== "object"
+    ) {
+      return;
+    }
+    for (const { assetClass } of ALLOCATION_FIELDS) {
+      const value = (suggestion.allocation as Record<string, unknown>)[assetClass];
+      if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+        restored[assetClass] = percentFormatter.format(value);
+      }
+    }
     setAllocation(restored);
+    setSuggestedProfile(suggestion.profile as RiskProfile);
   }, []);
 
   // Soma só os campos válidos; os inválidos ficam marcados no próprio campo (#53).
@@ -404,7 +437,9 @@ export function OnboardingThirdStep() {
                 Alocação-alvo
               </h2>
               <p className="mt-3 font-k2d text-base text-muted">
-                Você pode preencher somente as classes que fizerem sentido agora.
+                {suggestedProfile
+                  ? `Preenchemos com a referência do perfil ${PROFILE_TITLES[suggestedProfile]}, sugerido pelo questionário. Ajuste o que quiser.`
+                  : "Você pode preencher somente as classes que fizerem sentido agora."}
               </p>
 
               <div className="mt-5 grid gap-x-12 gap-y-6 border-t pt-5 sm:grid-cols-2">
