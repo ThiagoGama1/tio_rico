@@ -197,7 +197,8 @@ function PortfolioChart({ evolution }: { evolution: PortfolioEvolutionResult }) 
     <div className="mt-5 overflow-x-auto">
       <div
         style={
-          points.length > 2 ? { minWidth: `${points.length * 96}px` } : undefined
+          // até 4 check-ins cabem na largura do celular; com mais, o gráfico rola para o lado
+          points.length > 4 ? { minWidth: `${points.length * 96}px` } : undefined
         }
       >
         <div className="rounded-xl border border-border bg-background px-2 py-4">
@@ -277,7 +278,7 @@ function PortfolioChart({ evolution }: { evolution: PortfolioEvolutionResult }) 
               <p className="font-intel text-xs tracking-[0.06em] text-(--green-1)">
                 {point.label}
               </p>
-              <p className="mt-1 whitespace-nowrap font-k2d text-xs font-medium text-foreground sm:text-sm">
+              <p className="mt-1 font-k2d text-[0.7rem] font-medium text-foreground sm:whitespace-nowrap sm:text-sm">
                 {point.formattedValue}
               </p>
             </div>

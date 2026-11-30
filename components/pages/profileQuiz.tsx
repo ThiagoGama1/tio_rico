@@ -70,8 +70,6 @@ const PROFILE_TITLES: Record<RiskProfile, string> = {
   arrojado: "Arrojado",
 };
 
-const MAX_POINTS = 12;
-
 type Answers = Partial<Record<Question["id"], string>>;
 
 export type QuizResult = {
@@ -237,10 +235,9 @@ export function ProfileQuiz({
               Perfil sugerido:{" "}
               <strong className="font-semibold text-(--green-1)">
                 {PROFILE_TITLES[result.profile]}
-              </strong>{" "}
-              <span className="text-muted">
-                ({result.points} de {MAX_POINTS} pontos). {resultHint}
-              </span>
+              </strong>
+              .{" "}
+              <span className="text-muted">{resultHint}</span>
             </p>
           ) : null}
         </div>

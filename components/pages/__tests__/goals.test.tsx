@@ -124,13 +124,7 @@ describe("Goals (metas)", () => {
     expect(await within(dialogo).findByText("Dados inválidos para atualização do perfil.")).toBeTruthy();
   });
 
-  // BUG (components/pages/goals.tsx, deleteGoal + o parágrafo `message`): quando
-  // a remoção de uma meta falha, a mensagem de erro vai para o mesmo estado
-  // `message` das mensagens de sucesso, que é sempre renderizado com a cor verde
-  // de sucesso (`text-(--green-1)`). O usuário vê "Falha ao salvar o perfil."
-  // em verde, como se tivesse dado certo. Deveria usar `text-destructive`, como
-  // o formulário da carteira e o do perfil fazem.
-  it.skip("erro ao remover meta aparece como erro, não como sucesso", async () => {
+  it("erro ao remover meta aparece como erro, não como sucesso", async () => {
     mockFetch([
       EVOLUCAO,
       { method: "PATCH", url: "/api/profile", status: 500, body: { error: "Falha ao salvar o perfil." } },

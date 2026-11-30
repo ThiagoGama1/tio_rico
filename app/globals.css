@@ -54,7 +54,8 @@
 @layer components {
   /* Tipografia reutilizável: ajuste as utilidades de cada classe conforme necessário. */
   .h1 {
-    @apply text-4xl font-bold tracking-tight text-primary font-k2d;
+    /* --primary como texto no claro dava 2,8:1; --green-1 é o verde do tema para texto */
+    @apply text-4xl font-bold tracking-tight text-(--green-1) font-k2d;
   }
 
   .h2 {
@@ -97,7 +98,8 @@
   --green-2: #294735;
   --green-3: #28332c;
   --green-4: #2a332d;
-  --muted: #7b7171;
+  /* #7b7171 dava 4,49:1 no fundo claro (mínimo 4,5); um tom mais escuro, mesma cor */
+  --muted: #766c6c;
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
@@ -171,5 +173,22 @@
   }
   html {
     @apply font-sans;
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  /* A lista que abre no <select> é desenhada pelo sistema. Com o select de fundo
+     transparente, o Windows pinta a lista de branco e o texto claro do escuro some.
+     Fundo e cor explícitos nas opções resolvem nos dois temas. */
+  select option,
+  select optgroup {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+  }
+  /* checkbox e radio nativos no verde do app, não no azul do navegador */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
   }
 }

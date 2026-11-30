@@ -47,7 +47,7 @@ function NavigationItems({
                 "justify-start px-2 w-36 text-left h1 font-medium text-[1rem]",
                 // no escuro, igual à lógica do claro: itens neutros (cinza) e só o ativo em verde
                 "dark:text-muted",
-                isCurrentPage && "text-primary dark:text-(--green-1)",
+                isCurrentPage && "text-(--green-1)",
               )}
             >
               {item.label}

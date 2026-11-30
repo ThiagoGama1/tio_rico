@@ -120,7 +120,7 @@ describe("OnboardingFirstStep", () => {
       await user.click(screen.getByRole("button", { name: "Ver perfil sugerido" }));
 
       expect(await screen.findByText("Arrojado", { selector: "strong" })).toBeTruthy();
-      expect(screen.getByText(/10 de 12 pontos/)).toBeTruthy();
+      expect(screen.queryByText(/pontos/)).toBeNull();
       expect((screen.getByDisplayValue("arrojado") as HTMLInputElement).checked).toBe(true);
       const [url, init] = fetchSpy.mock.calls[0];
       expect(url).toBe("/api/motor/perfil");

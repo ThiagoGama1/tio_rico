@@ -109,7 +109,8 @@ function StepIndicator({
       <span
         className={cn(
           "grid size-7 shrink-0 place-items-center rounded-full font-intel text-sm",
-          "bg-primary/15 text-(--green-1)",
+          // concluída fica sobre a barra verde: número branco (o verde sumia, 1,4:1)
+          isCurrent ? "bg-primary/15 text-(--green-1)" : "bg-primary/30 text-white",
         )}
       >
         {number}
@@ -121,7 +122,7 @@ function StepIndicator({
         <span
           className={cn(
             "mt-1 block font-k2d text-sm leading-tight",
-            isCurrent ? "text-muted" : "text-white/60",
+            isCurrent ? "text-muted" : "text-white/70",
           )}
         >
           {detail}
@@ -355,7 +356,7 @@ export function OnboardingThirdStep() {
         </div>
 
         <div className="mt-16 max-w-72">
-          <p className="font-intel text-xs tracking-[0.08em] text-white/50 dark:text-white/60 uppercase">
+          <p className="font-intel text-xs tracking-[0.08em] text-white/70 uppercase">
             Configuração inicial
           </p>
           <h1 className="mt-5 font-k2d text-4xl leading-tight font-semibold tracking-tight">

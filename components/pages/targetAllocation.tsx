@@ -182,13 +182,25 @@ function AllocationSummary({
         <p className="font-intel text-sm tracking-[0.06em] text-muted">
           PERCENTUAL DEFINIDO
         </p>
-        <p className="mt-2 font-k2d text-3xl font-bold text-foreground">
+        <p
+          className={cn(
+            "mt-2 font-k2d text-3xl font-bold",
+            total > 100 ? "text-destructive" : "text-foreground",
+          )}
+        >
           {formatPercentage(total)}%
         </p>
-        <p className="mt-2 font-k2d text-base text-muted">
+        <p
+          className={cn(
+            "mt-2 font-k2d text-base",
+            total > 100 ? "text-destructive" : "text-muted",
+          )}
+        >
           {total === 100
             ? "Distribuição completa"
-            : `${formatPercentage(Math.max(0, 100 - total))}% ainda disponível`}
+            : total > 100
+              ? `Acima de 100%: reduza ${formatPercentage(total - 100)}%`
+              : `${formatPercentage(100 - total)}% ainda disponível`}
         </p>
       </Card>
       <Card className="p-6">
@@ -481,7 +493,17 @@ export function TargetAllocation() {
           </div>
 
           <div className="mt-6 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p aria-live="polite" className="font-k2d text-sm text-muted">
+            <p
+              aria-live="polite"
+              className={cn(
+                "font-k2d text-sm",
+                !message
+                  ? "text-muted"
+                  : message.includes("sucesso")
+                    ? "text-(--green-1)"
+                    : "text-destructive",
+              )}
+            >
               {message ||
                 "A alocação é uma referência e pode ser ajustada quando sua estratégia mudar."}
             </p>

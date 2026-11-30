@@ -155,7 +155,7 @@ function AccessCard({
         Acesso
       </h2>
       <p className="mt-2 font-k2d text-base text-muted">
-        Seu acesso é feito por código enviado para o seu e-mail. Você pode
+        Você entrou com sua conta Google ou com a conta de demonstração. Pode
         encerrar esta sessão a qualquer momento.
       </p>
       <Button
@@ -460,7 +460,7 @@ export function Profile() {
               >
                 {profile.email || "E-mail da sua conta"}
               </output>
-              <FieldHint>Usado para acesso por código</FieldHint>
+              <FieldHint>E-mail da conta usada para entrar</FieldHint>
             </div>
 
             <div className="grid gap-2">

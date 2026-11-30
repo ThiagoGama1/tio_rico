@@ -316,7 +316,7 @@ export function Overview() {
               </h2>
               <Link
                 href="/check-ins"
-                className="font-k2d text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="font-k2d text-sm font-medium text-(--green-1) underline-offset-4 hover:underline"
               >
                 Ver todos
               </Link>
@@ -331,7 +331,7 @@ export function Overview() {
                   <li key={checkIn.id}>
                     <Link
                       href={`/check-ins/${checkIn.id}`}
-                      className="flex items-center justify-between gap-4 py-4 font-k2d transition-colors hover:text-primary"
+                      className="flex items-center justify-between gap-4 py-4 font-k2d transition-colors hover:text-(--green-1)"
                     >
                       <span className="font-intel text-sm tracking-[0.06em] text-(--green-1)">
                         {monthLabel(checkIn.referenceMonth)}
