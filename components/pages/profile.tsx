@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/themeToggle";
 import { Card } from "@/components/ui/card";
 import { NavigationMenu } from "@/components/ui/navigationMenu";
 import { formatCentsBRL } from "@/lib/history/evolution";
@@ -71,7 +72,7 @@ function centsFromCurrency(value: string) {
 
 function ProfileShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh bg-[#faf9f7] max-lg:flex-col">
+    <div className="flex min-h-dvh bg-[#faf9f7] dark:bg-background max-lg:flex-col">
       <NavigationMenu />
       <section className="min-w-0 flex-1 px-6 py-8 lg:px-10 lg:py-12 xl:px-14">
         {children}
@@ -125,18 +126,20 @@ function ProfileHeader({
             : "Complete as informações abaixo para personalizar sua experiência de investimento."}
         </p>
       </div>
-      {showAction && hasProfile ? (
-        <></>
-      ) : showAction ? (
-        <Button
-          render={<Link href="/onboarding" />}
-          nativeButton={false}
-          size="lg"
-          className="shrink-0"
-        >
-          Criar perfil
-        </Button>
-      ) : null}
+      <div className="flex shrink-0 items-center gap-3">
+        {/* troca de tema também aqui, para quem já está logado (o login é a página inicial) */}
+        <ThemeToggle />
+        {showAction && !hasProfile ? (
+          <Button
+            render={<Link href="/onboarding" />}
+            nativeButton={false}
+            size="lg"
+            className="shrink-0"
+          >
+            Criar perfil
+          </Button>
+        ) : null}
+      </div>
     </header>
   );
 }

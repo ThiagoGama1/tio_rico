@@ -38,7 +38,7 @@ function monthLabel(referenceMonth: string) {
 
 function DetailShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh bg-[#faf9f7] max-lg:flex-col">
+    <div className="flex min-h-dvh bg-[#faf9f7] dark:bg-background max-lg:flex-col">
       <NavigationMenu />
       <main className="min-w-0 flex-1 px-6 py-8 lg:px-10 lg:py-12 xl:px-14">{children}</main>
     </div>
@@ -184,7 +184,7 @@ function AdjustmentOptions({ checkIn }: { checkIn: CheckInDetail }) {
         </div>
       </div>
 
-      <p className="mt-5 font-intel text-xs tracking-[0.06em] text-[#a26410] uppercase">
+      <p className="mt-5 font-intel text-xs tracking-[0.06em] text-[#a26410] dark:text-amber-300 uppercase">
         {analysis?.disclaimer ??
           "Conteúdo educacional e informativo; não constitui recomendação de investimento."}
       </p>

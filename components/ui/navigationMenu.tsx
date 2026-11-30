@@ -86,7 +86,7 @@ export function NavigationMenu() {
         <div className="flex h-16 items-center justify-between px-6">
           <Link
             href="/overview"
-            className="font-k2d text-2xl leading-none font-bold tracking-tight text-(--green-2)"
+            className="font-k2d text-2xl leading-none font-bold tracking-tight text-(--green-2) dark:text-(--green-1)"
           >
             TIO RICO
           </Link>
@@ -120,7 +120,7 @@ export function NavigationMenu() {
       <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col bg-background px-10 py-18 lg:flex">
         <Link
           href="/overview"
-          className="font-k2d text-[2rem] leading-none font-bold tracking-tight text-(--green-2)"
+          className="font-k2d text-[2rem] leading-none font-bold tracking-tight text-(--green-2) dark:text-(--green-1)"
         >
           TIO RICO
           <span className="mt-4 block font-intel text-xl font-normal tracking-[0.08em] text-muted">
