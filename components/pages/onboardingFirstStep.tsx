@@ -83,7 +83,7 @@ function StepIndicator({
         <span
           className={cn(
             "mt-1 block font-k2d text-sm leading-tight",
-            active ? "text-muted" : "text-white/60",
+            active ? "text-muted" : "text-white/70",
           )}
         >
           {detail}
@@ -188,7 +188,7 @@ export function OnboardingFirstStep({ email }: OnboardingFirstStepProps) {
         </div>
 
         <div className="mt-16 max-w-72">
-          <p className="font-intel text-xs tracking-[0.08em] text-white/50 dark:text-white/60 uppercase">
+          <p className="font-intel text-xs tracking-[0.08em] text-white/70 uppercase">
             E-mail verificado
           </p>
           <h1 className="mt-5 font-k2d text-4xl leading-tight font-semibold tracking-tight">
@@ -200,7 +200,7 @@ export function OnboardingFirstStep({ email }: OnboardingFirstStepProps) {
         </div>
 
         <div className="mt-10">
-          <p className="font-intel text-xs tracking-[0.08em] text-white/50 dark:text-white/60 uppercase">
+          <p className="font-intel text-xs tracking-[0.08em] text-white/70 uppercase">
             Configuração inicial
           </p>
           <ol className="mt-3 grid gap-3">

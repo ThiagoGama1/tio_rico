@@ -103,13 +103,7 @@ describe("TargetAllocation (alocação alvo)", () => {
     expect(chamadas(fetchSpy, "PATCH", "/api/profile")).toHaveLength(0);
   });
 
-  // BUG (components/pages/targetAllocation.tsx, parágrafo `message` no rodapé do
-  // formulário): erros de validação ("A soma ... não pode exceder 100%") e erros
-  // da API ("Dados inválidos ...") aparecem no mesmo parágrafo do texto de ajuda,
-  // sempre com `text-muted` (cinza claro). A mensagem de sucesso também fica
-  // igual. O usuário não percebe que o salvamento falhou. Deveria usar
-  // `text-destructive` para erros, como a tela de perfil faz.
-  it.skip("mensagem de erro aparece com destaque de erro", async () => {
+  it("mensagem de erro aparece com destaque de erro", async () => {
     mockFetch([
       CARREGAR,
       { method: "PATCH", url: "/api/profile", status: 400, body: { error: "Dados inválidos para atualização do perfil." } },
@@ -122,5 +116,29 @@ describe("TargetAllocation (alocação alvo)", () => {
 
     const erro = await screen.findByText("Dados inválidos para atualização do perfil.");
     expect(erro.className).toContain("text-destructive");
+  });
+
+  it("acima de 100%, o resumo fica em vermelho e diz quanto reduzir", async () => {
+    mockFetch([CARREGAR]);
+    const user = userEvent.setup();
+    render(<TargetAllocation />);
+    await screen.findByText("TOTAL: 100%");
+
+    await user.type(campo("Caixa / reserva"), "5");
+
+    const aviso = await screen.findByText(/Acima de 100%: reduza/);
+    expect(aviso.className).toContain("text-destructive");
+  });
+
+  it("sucesso ao salvar aparece em verde", async () => {
+    mockFetch([CARREGAR, { method: "PATCH", url: "/api/profile", body: { profile: PERFIL } }]);
+    const user = userEvent.setup();
+    render(<TargetAllocation />);
+    await screen.findByText("TOTAL: 100%");
+
+    await user.click(screen.getByRole("button", { name: "Salvar alocação alvo" }));
+
+    const ok = await screen.findByText("Alocação-alvo salva com sucesso.");
+    expect(ok.className).toContain("text-(--green-1)");
   });
 });

@@ -15,6 +15,7 @@ export default function Login() {
           height={300}
           alt="Logo Tio Rico"
           src="/Logo-2.svg"
+          loading="eager"
         />
         <p className="max-w-xs text-center font-ibm-plex text-sm leading-relaxed text-white/75">
           Acompanhe sua carteira, compare com sua alocação-alvo e faça

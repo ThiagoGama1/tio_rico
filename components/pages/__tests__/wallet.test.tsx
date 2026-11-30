@@ -172,4 +172,32 @@ describe("Wallet (carteira)", () => {
     expect(await screen.findByText("Informe um valor válido para o investimento.")).toBeTruthy();
     expect(chamadas(fetchSpy, "POST", "/api/portfolio/assets")).toHaveLength(0);
   });
+
+  it("ao editar, o valor aparece formatado (ex.: 3.210,50) e não 3210,5", async () => {
+    mockFetch([{ ...LISTA, body: { assets: [{ ...ATIVOS[1], amountCents: 321_050 }] } }]);
+    const user = userEvent.setup();
+    render(<Wallet />);
+    await screen.findByRole("list", { name: "Investimentos atuais" });
+
+    await user.click(screen.getByRole("button", { name: "Editar ETF Ibovespa" }));
+
+    expect(((await screen.findByLabelText("Valor atual")) as HTMLInputElement).value).toBe("3.210,50");
+  });
+
+  it("a mensagem de erro some quando a pessoa corrige um campo", async () => {
+    mockFetch([LISTA]);
+    const user = userEvent.setup();
+    render(<Wallet />);
+    await screen.findByRole("list", { name: "Investimentos atuais" });
+
+    await user.click(screen.getAllByRole("button", { name: "Adicionar investimento" })[0]);
+    await user.type(await screen.findByLabelText("Nome do investimento"), "Teste");
+    await user.type(screen.getByLabelText("Valor atual"), "-10");
+    const dialogo = screen.getByRole("dialog");
+    await user.click(within(dialogo).getByRole("button", { name: "Adicionar investimento" }));
+    expect(await screen.findByText("Informe um valor válido para o investimento.")).toBeTruthy();
+
+    await user.type(screen.getByLabelText("Valor atual"), "0");
+    expect(screen.queryByText("Informe um valor válido para o investimento.")).toBeNull();
+  });
 });

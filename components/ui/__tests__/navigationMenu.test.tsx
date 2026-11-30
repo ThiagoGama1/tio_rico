@@ -47,11 +47,11 @@ describe("NavigationMenu", () => {
     render(<NavigationMenu />);
     for (const ativo of screen.getAllByRole("button", { name: "Carteira" })) {
       expect(ativo.getAttribute("aria-current")).toBe("page");
-      expect(ativo.className).toContain("dark:text-(--green-1)");
+      expect(ativo.className).toContain("text-(--green-1)");
     }
     for (const outro of screen.getAllByRole("button", { name: "Metas" })) {
       expect(outro.className).toContain("dark:text-muted");
-      expect(outro.className).not.toContain("dark:text-(--green-1)");
+      expect(outro.className).not.toContain("text-(--green-1)");
     }
   });
 
@@ -113,13 +113,13 @@ describe("NavigationMenu", () => {
 
     const atualLateral = within(container.querySelector("aside")!).getByRole("button", { name: "Check-ins" });
     expect(atualLateral.getAttribute("aria-current")).toBe("page");
-    expect(atualLateral.className).toContain("text-primary");
+    expect(atualLateral.className).toContain("text-(--green-1)");
 
     await user.click(sanduiche());
     const menu = document.getElementById("menu-principal-celular")!;
     const atual = within(menu).getByRole("button", { name: "Check-ins" });
     expect(atual.getAttribute("aria-current")).toBe("page");
-    expect(atual.className).toContain("text-primary");
+    expect(atual.className).toContain("text-(--green-1)");
     expect(within(menu).getByRole("button", { name: "Metas" }).getAttribute("aria-current")).toBeNull();
   });
 });

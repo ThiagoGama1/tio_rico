@@ -143,7 +143,7 @@ export function FormLogin({
             <p className="font-k2d text-sm font-semibold text-(--green-2) dark:text-(--green-1)">
               Quer só testar a plataforma?
             </p>
-            <p className="font-ibm-plex text-xs leading-relaxed text-muted-foreground">
+            <p className="font-ibm-plex text-xs leading-relaxed text-muted">
               Explore uma carteira de exemplo isolada, sem criar conta.
             </p>
           </div>

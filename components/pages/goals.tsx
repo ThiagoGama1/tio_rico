@@ -24,6 +24,7 @@ import {
   type ProjecaoMeta,
 } from "@/lib/goals/projecao";
 import type { InvestorGoal, InvestorProfile } from "@/lib/types/domain";
+import { cn } from "@/lib/utils";
 
 type GoalsResponse = {
   profile: InvestorProfile;
@@ -654,7 +655,11 @@ export function Goals() {
         {message ? (
           <p
             aria-live="polite"
-            className="mt-4 font-k2d text-sm text-(--green-1)"
+            // erro ao remover também cai em `message`: só o sucesso fica verde
+            className={cn(
+              "mt-4 font-k2d text-sm",
+              message.includes("sucesso") ? "text-(--green-1)" : "text-destructive",
+            )}
           >
             {message}
           </p>
@@ -840,7 +845,12 @@ export function Goals() {
                 </Dialog.Close>
               </div>
 
-              <form className="mt-7 grid gap-5" onSubmit={saveGoal}>
+              <form
+                className="mt-7 grid gap-5"
+                onSubmit={saveGoal}
+                // a mensagem de erro some assim que a pessoa corrige um campo
+                onChange={() => setFormError("")}
+              >
                 <label className="grid gap-2">
                   <FieldLabel htmlFor="goal-title">Título</FieldLabel>
                   <input
@@ -933,7 +943,7 @@ export function Goals() {
                     type="button"
                     variant="outline"
                     size="lg"
-                    className="w-auto px-5"
+                    className="w-auto justify-center px-5"
                     disabled={isSaving}
                     onClick={closeDialog}
                   >

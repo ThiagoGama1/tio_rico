@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { NavigationMenu } from "@/components/ui/navigationMenu";
 import { formatCentsBRL } from "@/lib/history/evolution";
+import { formatarCentavosParaCampo } from "@/lib/format/moeda";
 import type { PortfolioAssetRecord } from "@/lib/history/repository";
 import {
   ASSET_CLASSES,
@@ -67,7 +68,7 @@ function draftFromAsset(asset: PortfolioAssetRecord): AssetDraft {
   return {
     name: asset.name,
     assetClass: asset.assetClass,
-    amount: String(asset.amountCents / 100).replace(".", ","),
+    amount: formatarCentavosParaCampo(asset.amountCents),
     indexer: asset.indexer ?? "",
     indexerRate:
       asset.indexerRate === null
@@ -496,7 +497,12 @@ export function Wallet() {
                 </Dialog.Close>
               </div>
 
-              <form className="mt-7 grid gap-5" onSubmit={saveAsset}>
+              <form
+                className="mt-7 grid gap-5"
+                onSubmit={saveAsset}
+                // a mensagem de erro some assim que a pessoa corrige um campo
+                onChange={() => setFormError("")}
+              >
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label className="grid gap-2 sm:col-span-2">
                     <FieldLabel htmlFor="asset-name">
@@ -617,7 +623,7 @@ export function Wallet() {
                     type="button"
                     variant="outline"
                     size="lg"
-                    className="w-auto px-5"
+                    className="w-auto justify-center px-5"
                     disabled={isSaving}
                     onClick={closeDialog}
                   >
