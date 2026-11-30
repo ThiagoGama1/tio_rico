@@ -56,7 +56,9 @@ async function requestJson(url: string, body: unknown) {
   const payload = (await response.json().catch(() => ({}))) as ApiError;
 
   if (!response.ok) {
-    throw new Error(payload.error ?? "Não foi possível concluir esta solicitação.");
+    throw new Error(
+      payload.error ?? "Não foi possível concluir esta solicitação.",
+    );
   }
 }
 
@@ -136,7 +138,7 @@ export function FormLogin({
           </p>
         ) : null}
 
-        <section className="space-y-3 rounded-xl border border-(--green-1)/20 bg-(--green-1)/[0.04] p-4">
+        <section className="space-y-3 rounded-xs border border-(--green-1)/20 bg-(--green-1)/[0.04] p-4">
           <div className="space-y-1">
             <p className="font-k2d text-sm font-semibold text-(--green-2)">
               Quer só testar a plataforma?
@@ -149,7 +151,7 @@ export function FormLogin({
             size="lg"
             type="button"
             variant="outline"
-            className="h-10 w-full justify-center rounded-lg border border-(--green-1)/35 bg-card font-k2d text-sm font-medium text-(--green-2) shadow-xs hover:bg-(--green-1)/10"
+            className="h-10 w-full justify-center border border-(--green-1)/35 bg-card font-k2d text-sm font-medium text-(--green-2) shadow-xs hover:bg-(--green-1)/10"
             onClick={enterDemo}
             disabled={isEnteringDemo}
           >

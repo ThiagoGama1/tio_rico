@@ -15,6 +15,7 @@ import {
 } from "@/lib/history/repository";
 import { getProfileForUser } from "@/lib/profile/repository";
 import type { CheckInDetail } from "@/lib/types/domain";
+import { Plus } from "lucide-react";
 
 // A página depende da sessão autenticada e deve ser renderizada por requisição.
 export const instant = false;
@@ -87,17 +88,10 @@ function CheckInsHeader() {
           Check-ins
         </h1>
         <p className="mt-2 max-w-2xl font-k2d text-lg text-muted">
-          Registre seus aportes e acompanhe as mudanças da sua carteira a cada mês.
+          Registre seus aportes e acompanhe as mudanças da sua carteira a cada
+          mês.
         </p>
       </div>
-      <Button
-        render={<Link href="/check-ins/new" />}
-        nativeButton={false}
-        size="lg"
-        className="shrink-0"
-      >
-        Novo check-in
-      </Button>
     </header>
   );
 }
@@ -131,7 +125,9 @@ function SummaryCard({
   return (
     <Card className="p-6">
       <p className="font-intel text-sm tracking-[0.06em] text-muted">{label}</p>
-      <p className="mt-2 font-k2d text-3xl font-bold text-foreground">{value}</p>
+      <p className="mt-2 font-k2d text-3xl font-bold text-foreground">
+        {value}
+      </p>
       <p className="mt-2 font-k2d text-base text-muted">{detail}</p>
     </Card>
   );
@@ -216,8 +212,10 @@ export default async function CheckInsPage() {
           <Button
             render={<Link href="/check-ins/new" />}
             nativeButton={false}
-            className="w-auto px-5"
+            size="lg"
+            className="shrink-0"
           >
+            <Plus aria-hidden="true" />
             Novo check-in
           </Button>
         </div>
@@ -228,7 +226,8 @@ export default async function CheckInsPage() {
               Seu histórico aparecerá aqui.
             </p>
             <p className="mx-auto mt-2 max-w-md font-k2d text-base text-muted">
-              Faça seu primeiro check-in para acompanhar aportes, patrimônio e aderência à sua alocação alvo.
+              Faça seu primeiro check-in para acompanhar aportes, patrimônio e
+              aderência à sua alocação alvo.
             </p>
           </div>
         ) : (
@@ -254,7 +253,8 @@ export default async function CheckInsPage() {
         )}
 
         <p className="mt-5 font-k2d text-sm text-muted">
-          Os registros anteriores não são alterados quando sua carteira atual é atualizada.
+          Os registros anteriores não são alterados quando sua carteira atual é
+          atualizada.
         </p>
       </Card>
     </CheckInsShell>

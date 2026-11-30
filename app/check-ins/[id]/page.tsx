@@ -142,9 +142,9 @@ function AdjustmentOptions({ checkIn }: { checkIn: CheckInDetail }) {
             analysis.opcoesDeAjuste.map((option, index) => (
               <article
                 key={`${option.classeAtivo}-${index}`}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center"
+                className="rounded-xl border border-border bg-background p-4"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="font-k2d font-semibold text-foreground">
                     {ASSET_CLASS_LABELS[option.classeAtivo]}
                   </p>
@@ -152,7 +152,7 @@ function AdjustmentOptions({ checkIn }: { checkIn: CheckInDetail }) {
                     {option.justificativa}
                   </p>
                 </div>
-                <p className="shrink-0 font-k2d text-lg font-semibold text-foreground">
+                <p className="mt-3 border-t border-border pt-3 font-k2d text-base font-semibold leading-snug text-foreground">
                   {option.acaoSugerida}
                 </p>
               </article>
@@ -161,17 +161,17 @@ function AdjustmentOptions({ checkIn }: { checkIn: CheckInDetail }) {
             fallbackOptions.map((allocation) => (
               <article
                 key={allocation.classe}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center"
+                className="rounded-xl border border-border bg-background p-4"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="font-k2d font-semibold text-foreground">
                     {ASSET_CLASS_LABELS[allocation.classe]}
                   </p>
-                  <p className="mt-1 font-k2d text-sm text-muted">
+                  <p className="mt-1 font-k2d text-sm leading-relaxed text-muted">
                     {allocationDetail(allocation)}
                   </p>
                 </div>
-                <p className="font-k2d text-lg font-semibold text-foreground">
+                <p className="mt-3 border-t border-border pt-3 font-k2d text-base font-semibold leading-snug text-foreground">
                   Acompanhar alocação
                 </p>
               </article>

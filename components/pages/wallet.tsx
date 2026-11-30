@@ -50,7 +50,9 @@ function centsFromCurrency(value: string) {
     : normalized;
   const amount = Number(decimalValue);
 
-  return Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) : Number.NaN;
+  return Number.isFinite(amount) && amount >= 0
+    ? Math.round(amount * 100)
+    : Number.NaN;
 }
 
 function decimalFromInput(value: string) {
@@ -68,14 +70,19 @@ function draftFromAsset(asset: PortfolioAssetRecord): AssetDraft {
     amount: String(asset.amountCents / 100).replace(".", ","),
     indexer: asset.indexer ?? "",
     indexerRate:
-      asset.indexerRate === null ? "" : String(asset.indexerRate).replace(".", ","),
+      asset.indexerRate === null
+        ? ""
+        : String(asset.indexerRate).replace(".", ","),
     liquidity: asset.liquidity ?? "",
   };
 }
 
 function assetDetail(asset: PortfolioAssetRecord) {
   const details = [ASSET_CLASS_LABELS[asset.assetClass]];
-  const indexer = [asset.indexer, asset.indexerRate === null ? null : `${asset.indexerRate}%`]
+  const indexer = [
+    asset.indexer,
+    asset.indexerRate === null ? null : `${asset.indexerRate}%`,
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -92,7 +99,13 @@ function ErrorMessage({ children }: { children: React.ReactNode }) {
   );
 }
 
-function FieldLabel({ children, htmlFor }: { children: string; htmlFor: string }) {
+function FieldLabel({
+  children,
+  htmlFor,
+}: {
+  children: string;
+  htmlFor: string;
+}) {
   return (
     <label
       htmlFor={htmlFor}
@@ -106,10 +119,14 @@ function FieldLabel({ children, htmlFor }: { children: string; htmlFor: string }
 export function Wallet() {
   const router = useRouter();
   const [assets, setAssets] = useState<PortfolioAssetRecord[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [status, setStatus] = useState<"loading" | "ready" | "unavailable">(
+    "loading",
+  );
   const [message, setMessage] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingAsset, setEditingAsset] = useState<PortfolioAssetRecord | null>(null);
+  const [editingAsset, setEditingAsset] = useState<PortfolioAssetRecord | null>(
+    null,
+  );
   const [draft, setDraft] = useState<AssetDraft>(emptyDraft);
   const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -120,8 +137,13 @@ export function Wallet() {
 
     async function loadAssets() {
       try {
-        const response = await fetch("/api/portfolio/assets", { signal: controller.signal });
-        const payload = (await response.json().catch(() => null)) as WalletResponse | ApiError | null;
+        const response = await fetch("/api/portfolio/assets", {
+          signal: controller.signal,
+        });
+        const payload = (await response.json().catch(() => null)) as
+          | WalletResponse
+          | ApiError
+          | null;
 
         if (!response.ok) {
           if (response.status === 401) {
@@ -155,7 +177,10 @@ export function Wallet() {
   }, [router]);
 
   const summary = useMemo(() => {
-    const totalCents = assets.reduce((total, asset) => total + asset.amountCents, 0);
+    const totalCents = assets.reduce(
+      (total, asset) => total + asset.amountCents,
+      0,
+    );
     const totalsByClass = new Map<AssetClass, number>();
 
     for (const asset of assets) {
@@ -165,11 +190,14 @@ export function Wallet() {
       );
     }
 
-    const largest = [...totalsByClass.entries()].sort(([, left], [, right]) => right - left)[0];
+    const largest = [...totalsByClass.entries()].sort(
+      ([, left], [, right]) => right - left,
+    )[0];
     return {
       totalCents,
       classes: totalsByClass.size,
-      largestPct: largest && totalCents > 0 ? (largest[1] / totalCents) * 100 : null,
+      largestPct:
+        largest && totalCents > 0 ? (largest[1] / totalCents) * 100 : null,
     };
   }, [assets]);
 
@@ -223,7 +251,9 @@ export function Wallet() {
     setIsSaving(true);
     try {
       const response = await fetch(
-        editingAsset ? `/api/portfolio/assets/${editingAsset.id}` : "/api/portfolio/assets",
+        editingAsset
+          ? `/api/portfolio/assets/${editingAsset.id}`
+          : "/api/portfolio/assets",
         {
           method: editingAsset ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
@@ -244,15 +274,21 @@ export function Wallet() {
       }
 
       setAssets((current) => {
-        const withoutSaved = current.filter((asset) => asset.id !== result.asset.id);
+        const withoutSaved = current.filter(
+          (asset) => asset.id !== result.asset.id,
+        );
         return [...withoutSaved, result.asset].sort(
-          (left, right) => right.amountCents - left.amountCents || left.name.localeCompare(right.name),
+          (left, right) =>
+            right.amountCents - left.amountCents ||
+            left.name.localeCompare(right.name),
         );
       });
       setIsDialogOpen(false);
     } catch (error) {
       setFormError(
-        error instanceof Error ? error.message : "Não foi possível salvar o investimento.",
+        error instanceof Error
+          ? error.message
+          : "Não foi possível salvar o investimento.",
       );
     } finally {
       setIsSaving(false);
@@ -263,15 +299,25 @@ export function Wallet() {
     setDeletingId(asset.id);
     setMessage("");
     try {
-      const response = await fetch(`/api/portfolio/assets/${asset.id}`, { method: "DELETE" });
-      const result = (await response.json().catch(() => null)) as ApiError | null;
+      const response = await fetch(`/api/portfolio/assets/${asset.id}`, {
+        method: "DELETE",
+      });
+      const result = (await response
+        .json()
+        .catch(() => null)) as ApiError | null;
       if (!response.ok) {
-        throw new Error(result?.error ?? "Não foi possível remover o investimento.");
+        throw new Error(
+          result?.error ?? "Não foi possível remover o investimento.",
+        );
       }
-      setAssets((current) => current.filter((currentAsset) => currentAsset.id !== asset.id));
+      setAssets((current) =>
+        current.filter((currentAsset) => currentAsset.id !== asset.id),
+      );
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Não foi possível remover o investimento.",
+        error instanceof Error
+          ? error.message
+          : "Não foi possível remover o investimento.",
       );
     } finally {
       setDeletingId(null);
@@ -293,16 +339,16 @@ export function Wallet() {
               Carteira
             </h1>
             <p className="mt-2 max-w-2xl font-k2d text-lg text-muted">
-              Posições atuais usadas como base opcional para os próximos check-ins.
+              Posições atuais usadas como base opcional para os próximos
+              check-ins.
             </p>
           </div>
-          <Button size="lg" className="w-auto px-5" onClick={openCreateDialog}>
-            <Plus aria-hidden="true" />
-            Adicionar investimento
-          </Button>
         </header>
 
-        <section aria-label="Resumo da carteira" className="mt-8 grid gap-4 md:grid-cols-3">
+        <section
+          aria-label="Resumo da carteira"
+          className="mt-8 grid gap-4 md:grid-cols-3"
+        >
           <SummaryCard
             label="TOTAL DA CARTEIRA"
             value={isLoading ? "—" : formatCentsBRL(summary.totalCents)}
@@ -328,27 +374,40 @@ export function Wallet() {
                 Posições atuais
               </h2>
               <p className="mt-2 font-k2d text-base text-muted">
-                Nome, classe, valor, indexador, taxa e liquidez são editáveis em cada posição.
+                Nome, classe, valor, indexador, taxa e liquidez são editáveis em
+                cada posição.
               </p>
             </div>
-            <Button size="default" className="w-auto px-4" onClick={openCreateDialog}>
+            <Button
+              size="lg"
+              className="w-auto px-5"
+              onClick={openCreateDialog}
+            >
+              <Plus aria-hidden="true" />
               Adicionar investimento
             </Button>
           </div>
 
-          {status === "unavailable" ? <ErrorMessage>{message}</ErrorMessage> : null}
-          {status === "ready" && message ? <ErrorMessage>{message}</ErrorMessage> : null}
+          {status === "unavailable" ? (
+            <ErrorMessage>{message}</ErrorMessage>
+          ) : null}
+          {status === "ready" && message ? (
+            <ErrorMessage>{message}</ErrorMessage>
+          ) : null}
 
           <div className="mt-5 border-t border-border pt-3">
             {isLoading ? (
-              <p className="py-8 font-k2d text-base text-muted">Carregando investimentos...</p>
+              <p className="py-8 font-k2d text-base text-muted">
+                Carregando investimentos...
+              </p>
             ) : assets.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border bg-background px-6 py-10 text-center">
                 <p className="font-k2d text-lg font-medium text-foreground">
                   Sua carteira ainda está vazia.
                 </p>
                 <p className="mx-auto mt-2 max-w-md font-k2d text-base text-muted">
-                  Adicione seus investimentos para usá-los como ponto de partida nos check-ins.
+                  Adicione seus investimentos para usá-los como ponto de partida
+                  nos check-ins.
                 </p>
               </div>
             ) : (
@@ -357,8 +416,12 @@ export function Wallet() {
                   <li key={asset.id}>
                     <article className="flex flex-col gap-4 rounded-xl border border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
-                        <h3 className="font-k2d text-lg font-semibold text-foreground">{asset.name}</h3>
-                        <p className="mt-1 font-k2d text-sm text-muted">{assetDetail(asset)}</p>
+                        <h3 className="font-k2d text-lg font-semibold text-foreground">
+                          {asset.name}
+                        </h3>
+                        <p className="mt-1 font-k2d text-sm text-muted">
+                          {assetDetail(asset)}
+                        </p>
                       </div>
                       <div className="flex items-center justify-between gap-3 sm:justify-end">
                         <p className="font-k2d text-2xl font-semibold text-foreground">
@@ -401,7 +464,10 @@ export function Wallet() {
         </Card>
       </section>
 
-      <Dialog.Root open={isDialogOpen} onOpenChange={(open) => (open ? setIsDialogOpen(true) : closeDialog())}>
+      <Dialog.Root
+        open={isDialogOpen}
+        onOpenChange={(open) => (open ? setIsDialogOpen(true) : closeDialog())}
+      >
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-50 bg-(--green-3)/30 backdrop-blur-[1px]" />
           <Dialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 sm:p-9">
@@ -412,7 +478,9 @@ export function Wallet() {
                     Carteira atual
                   </p>
                   <Dialog.Title className="mt-2 font-k2d text-2xl font-semibold tracking-tight text-foreground">
-                    {editingAsset ? "Editar investimento" : "Adicionar investimento"}
+                    {editingAsset
+                      ? "Editar investimento"
+                      : "Adicionar investimento"}
                   </Dialog.Title>
                   <Dialog.Description className="mt-2 font-k2d text-sm text-muted sm:text-base">
                     Esses dados serão sugeridos nos próximos check-ins.
@@ -431,11 +499,18 @@ export function Wallet() {
               <form className="mt-7 grid gap-5" onSubmit={saveAsset}>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label className="grid gap-2 sm:col-span-2">
-                    <FieldLabel htmlFor="asset-name">Nome do investimento</FieldLabel>
+                    <FieldLabel htmlFor="asset-name">
+                      Nome do investimento
+                    </FieldLabel>
                     <input
                       id="asset-name"
                       value={draft.name}
-                      onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          name: event.target.value,
+                        }))
+                      }
                       disabled={isSaving}
                       maxLength={160}
                       placeholder="Ex.: Tesouro Selic 2029"
@@ -448,7 +523,12 @@ export function Wallet() {
                     <select
                       id="asset-class"
                       value={draft.assetClass}
-                      onChange={(event) => setDraft((current) => ({ ...current, assetClass: event.target.value as AssetClass }))}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          assetClass: event.target.value as AssetClass,
+                        }))
+                      }
                       disabled={isSaving}
                       className="h-11 rounded-md border border-border bg-transparent px-4 font-k2d text-base text-foreground outline-none transition focus:border-(--green-1) focus:ring-2 focus:ring-(--green-1)/15 disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -465,7 +545,12 @@ export function Wallet() {
                       id="asset-amount"
                       inputMode="decimal"
                       value={draft.amount}
-                      onChange={(event) => setDraft((current) => ({ ...current, amount: event.target.value }))}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          amount: event.target.value,
+                        }))
+                      }
                       disabled={isSaving}
                       placeholder="0,00"
                       className="h-11 rounded-md border border-border bg-transparent px-4 font-k2d text-base text-foreground outline-none transition placeholder:text-muted focus:border-(--green-1) focus:ring-2 focus:ring-(--green-1)/15 disabled:cursor-not-allowed disabled:opacity-50"
@@ -477,7 +562,12 @@ export function Wallet() {
                     <input
                       id="asset-indexer"
                       value={draft.indexer}
-                      onChange={(event) => setDraft((current) => ({ ...current, indexer: event.target.value }))}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          indexer: event.target.value,
+                        }))
+                      }
                       disabled={isSaving}
                       maxLength={40}
                       placeholder="Ex.: 100% CDI"
@@ -490,7 +580,12 @@ export function Wallet() {
                       id="asset-rate"
                       inputMode="decimal"
                       value={draft.indexerRate}
-                      onChange={(event) => setDraft((current) => ({ ...current, indexerRate: event.target.value }))}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          indexerRate: event.target.value,
+                        }))
+                      }
                       disabled={isSaving}
                       placeholder="Opcional"
                       className="h-11 rounded-md border border-border bg-transparent px-4 font-k2d text-base text-foreground outline-none transition placeholder:text-muted focus:border-(--green-1) focus:ring-2 focus:ring-(--green-1)/15 disabled:cursor-not-allowed disabled:opacity-50"
@@ -501,7 +596,12 @@ export function Wallet() {
                     <input
                       id="asset-liquidity"
                       value={draft.liquidity}
-                      onChange={(event) => setDraft((current) => ({ ...current, liquidity: event.target.value }))}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          liquidity: event.target.value,
+                        }))
+                      }
                       disabled={isSaving}
                       maxLength={60}
                       placeholder="Ex.: Liquidez diária"
@@ -513,11 +613,27 @@ export function Wallet() {
                 {formError ? <ErrorMessage>{formError}</ErrorMessage> : null}
 
                 <div className="mt-1 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                  <Button type="button" variant="outline" size="lg" className="w-auto px-5" disabled={isSaving} onClick={closeDialog}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    className="w-auto px-5"
+                    disabled={isSaving}
+                    onClick={closeDialog}
+                  >
                     Cancelar
                   </Button>
-                  <Button type="submit" size="lg" className="w-auto px-5" disabled={isSaving}>
-                    {isSaving ? "Salvando..." : editingAsset ? "Salvar alterações" : "Adicionar investimento"}
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-auto px-5"
+                    disabled={isSaving}
+                  >
+                    {isSaving
+                      ? "Salvando..."
+                      : editingAsset
+                        ? "Salvar alterações"
+                        : "Adicionar investimento"}
                   </Button>
                 </div>
               </form>
@@ -533,7 +649,9 @@ function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
     <Card className="p-6">
       <p className="font-intel text-sm tracking-[0.06em] text-muted">{label}</p>
-      <p className="mt-2 font-k2d text-3xl font-bold text-foreground">{value}</p>
+      <p className="mt-2 font-k2d text-3xl font-bold text-foreground">
+        {value}
+      </p>
     </Card>
   );
 }

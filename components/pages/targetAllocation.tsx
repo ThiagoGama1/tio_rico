@@ -139,7 +139,8 @@ function PageHeader({
           Alocação alvo
         </h1>
         <p className="mt-2 max-w-3xl font-k2d text-lg text-muted">
-          Defina a distribuição que serve de referência para a aderência da sua carteira.
+          Defina a distribuição que serve de referência para a aderência da sua
+          carteira.
         </p>
       </div>
       {showSaveAction ? (
@@ -165,9 +166,18 @@ function StatusCard({ children }: { children: React.ReactNode }) {
   );
 }
 
-function AllocationSummary({ total, classes }: { total: number; classes: number }) {
+function AllocationSummary({
+  total,
+  classes,
+}: {
+  total: number;
+  classes: number;
+}) {
   return (
-    <section aria-label="Resumo da alocação" className="grid gap-4 sm:grid-cols-2">
+    <section
+      aria-label="Resumo da alocação"
+      className="grid gap-4 sm:grid-cols-2"
+    >
       <Card className="p-6">
         <p className="font-intel text-sm tracking-[0.06em] text-muted">
           PERCENTUAL DEFINIDO
@@ -182,8 +192,12 @@ function AllocationSummary({ total, classes }: { total: number; classes: number 
         </p>
       </Card>
       <Card className="p-6">
-        <p className="font-intel text-sm tracking-[0.06em] text-muted">CLASSES COM META</p>
-        <p className="mt-2 font-k2d text-3xl font-bold text-foreground">{classes}</p>
+        <p className="font-intel text-sm tracking-[0.06em] text-muted">
+          CLASSES COM META
+        </p>
+        <p className="mt-2 font-k2d text-3xl font-bold text-foreground">
+          {classes}
+        </p>
         <p className="mt-2 font-k2d text-base text-muted">
           {classes === 1 ? "Classe configurada" : "Classes configuradas"}
         </p>
@@ -252,13 +266,19 @@ export function TargetAllocation() {
   }, [router]);
 
   const summary = useMemo(() => {
-    const values = ALLOCATION_FIELDS.map(({ assetClass }) => parsePercentage(allocation[assetClass]));
-    const hasInvalidValue = values.some((value) => !Number.isFinite(value) || value < 0 || value > 100);
+    const values = ALLOCATION_FIELDS.map(({ assetClass }) =>
+      parsePercentage(allocation[assetClass]),
+    );
+    const hasInvalidValue = values.some(
+      (value) => !Number.isFinite(value) || value < 0 || value > 100,
+    );
     const total = values.reduce(
       (sum, value) => sum + (Number.isFinite(value) ? value : 0),
       0,
     );
-    const classes = values.filter((value) => Number.isFinite(value) && value > 0).length;
+    const classes = values.filter(
+      (value) => Number.isFinite(value) && value > 0,
+    ).length;
 
     return { classes, hasInvalidValue, total };
   }, [allocation]);
@@ -313,7 +333,9 @@ export function TargetAllocation() {
       router.refresh();
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Não foi possível salvar a alocação.",
+        error instanceof Error
+          ? error.message
+          : "Não foi possível salvar a alocação.",
       );
     } finally {
       setIsSaving(false);
@@ -338,7 +360,8 @@ export function TargetAllocation() {
             Crie seu perfil para definir a alocação
           </h2>
           <p className="mt-3 max-w-2xl font-k2d text-base text-muted">
-            A alocação-alvo usa seu perfil de investidor como base e depois ajuda a medir a aderência dos check-ins.
+            A alocação-alvo usa seu perfil de investidor como base e depois
+            ajuda a medir a aderência dos check-ins.
           </p>
           <Button
             render={<Link href="/onboarding" />}
@@ -381,7 +404,11 @@ export function TargetAllocation() {
         <AllocationSummary classes={summary.classes} total={summary.total} />
       </div>
 
-      <form id="target-allocation-form" className="mt-5" onSubmit={saveAllocation}>
+      <form
+        id="target-allocation-form"
+        className="mt-5"
+        onSubmit={saveAllocation}
+      >
         <Card className="p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -401,7 +428,10 @@ export function TargetAllocation() {
                   : "text-(--green-1)",
               )}
             >
-              TOTAL: {summary.hasInvalidValue ? "—" : `${formatPercentage(summary.total)}%`}
+              TOTAL:{" "}
+              {summary.hasInvalidValue
+                ? "—"
+                : `${formatPercentage(summary.total)}%`}
             </output>
           </div>
 
@@ -417,7 +447,9 @@ export function TargetAllocation() {
                   <span className="block font-k2d text-base font-semibold text-foreground">
                     {label}
                   </span>
-                  <span className="mt-1 block font-k2d text-sm text-muted">{description}</span>
+                  <span className="mt-1 block font-k2d text-sm text-muted">
+                    {description}
+                  </span>
                   <span className="relative mt-5 block max-w-32">
                     <input
                       id={inputId}
@@ -450,7 +482,8 @@ export function TargetAllocation() {
 
           <div className="mt-6 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
             <p aria-live="polite" className="font-k2d text-sm text-muted">
-              {message || "A alocação é uma referência e pode ser ajustada quando sua estratégia mudar."}
+              {message ||
+                "A alocação é uma referência e pode ser ajustada quando sua estratégia mudar."}
             </p>
             <Button
               className="w-full sm:w-auto sm:px-5"

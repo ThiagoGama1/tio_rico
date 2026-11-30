@@ -80,7 +80,13 @@ function ProfileShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function FieldLabel({ children, htmlFor }: { children: string; htmlFor: string }) {
+function FieldLabel({
+  children,
+  htmlFor,
+}: {
+  children: string;
+  htmlFor: string;
+}) {
   return (
     <label
       className="font-intel text-xs tracking-[0.08em] text-muted uppercase"
@@ -120,15 +126,7 @@ function ProfileHeader({
         </p>
       </div>
       {showAction && hasProfile ? (
-        <Button
-          form="profile-form"
-          type="submit"
-          size="lg"
-          className="shrink-0"
-          disabled={isSaving}
-        >
-          {isSaving ? "Salvando..." : "Salvar perfil"}
-        </Button>
+        <></>
       ) : showAction ? (
         <Button
           render={<Link href="/onboarding" />}
@@ -143,12 +141,21 @@ function ProfileHeader({
   );
 }
 
-function AccessCard({ onSignOut, isSigningOut }: { onSignOut: () => void; isSigningOut: boolean }) {
+function AccessCard({
+  onSignOut,
+  isSigningOut,
+}: {
+  onSignOut: () => void;
+  isSigningOut: boolean;
+}) {
   return (
     <Card className="p-6">
-      <h2 className="font-k2d text-2xl font-semibold text-foreground">Acesso</h2>
+      <h2 className="font-k2d text-2xl font-semibold text-foreground">
+        Acesso
+      </h2>
       <p className="mt-2 font-k2d text-base text-muted">
-        Seu acesso é feito por código enviado para o seu e-mail. Você pode encerrar esta sessão a qualquer momento.
+        Seu acesso é feito por código enviado para o seu e-mail. Você pode
+        encerrar esta sessão a qualquer momento.
       </p>
       <Button
         type="button"
@@ -175,7 +182,9 @@ function SetupCard() {
         Vamos montar sua base de investimento
       </h2>
       <p className="mt-3 max-w-4xl font-k2d text-base leading-relaxed text-muted">
-        Antes de registrar check-ins, crie seu perfil com risco, horizonte, metas e alocação-alvo. Nenhuma recomendação individual é criada nesta etapa.
+        Antes de registrar check-ins, crie seu perfil com risco, horizonte,
+        metas e alocação-alvo. Nenhuma recomendação individual é criada nesta
+        etapa.
       </p>
 
       <ol className="mt-6 grid gap-4 lg:grid-cols-3">
@@ -184,7 +193,9 @@ function SetupCard() {
             <p className="font-intel text-xs tracking-[0.08em] text-muted uppercase">
               {index + 1}. {step}
             </p>
-            <p className="mt-4 font-k2d text-3xl font-semibold text-foreground">Pendente</p>
+            <p className="mt-4 font-k2d text-3xl font-semibold text-foreground">
+              Pendente
+            </p>
           </li>
         ))}
       </ol>
@@ -274,7 +285,11 @@ export function Profile() {
       setMessage("Informe seu nome para salvar o perfil.");
       return;
     }
-    if (!Number.isInteger(horizonMonths) || horizonMonths < 1 || horizonMonths > 1200) {
+    if (
+      !Number.isInteger(horizonMonths) ||
+      horizonMonths < 1 ||
+      horizonMonths > 1200
+    ) {
       setMessage("Informe um horizonte entre 1 e 1.200 meses.");
       return;
     }
@@ -319,7 +334,9 @@ export function Profile() {
       router.refresh();
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Não foi possível salvar seu perfil.",
+        error instanceof Error
+          ? error.message
+          : "Não foi possível salvar seu perfil.",
       );
     } finally {
       setIsSaving(false);
@@ -336,7 +353,9 @@ export function Profile() {
       router.refresh();
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Não foi possível encerrar a sessão.",
+        error instanceof Error
+          ? error.message
+          : "Não foi possível encerrar a sessão.",
       );
       setIsSigningOut(false);
     }
@@ -347,7 +366,9 @@ export function Profile() {
       <ProfileShell>
         <ProfileHeader hasProfile showAction={false} />
         <Card className="mt-8 p-6">
-          <p className="font-k2d text-base text-muted">Carregando seu perfil...</p>
+          <p className="font-k2d text-base text-muted">
+            Carregando seu perfil...
+          </p>
         </Card>
       </ProfileShell>
     );
@@ -359,12 +380,18 @@ export function Profile() {
         <ProfileHeader hasProfile={false} />
         <SetupCard />
         {message ? (
-          <p aria-live="polite" className="mt-4 font-k2d text-sm text-destructive">
+          <p
+            aria-live="polite"
+            className="mt-4 font-k2d text-sm text-destructive"
+          >
             {message}
           </p>
         ) : null}
         <div className="mt-5">
-          <AccessCard onSignOut={() => void signOut()} isSigningOut={isSigningOut} />
+          <AccessCard
+            onSignOut={() => void signOut()}
+            isSigningOut={isSigningOut}
+          />
         </div>
       </ProfileShell>
     );
@@ -389,10 +416,16 @@ export function Profile() {
     <ProfileShell>
       <ProfileHeader hasProfile isSaving={isSaving} />
 
-      <form id="profile-form" className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]" onSubmit={saveProfile}>
+      <form
+        id="profile-form"
+        className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)]"
+        onSubmit={saveProfile}
+      >
         <Card className="p-6 sm:p-8">
           <div>
-            <h2 className="font-k2d text-2xl font-semibold text-foreground">Perfil do investidor</h2>
+            <h2 className="font-k2d text-2xl font-semibold text-foreground">
+              Perfil do investidor
+            </h2>
             <p className="mt-2 font-k2d text-base text-muted">
               Atualize os dados que dão contexto aos seus check-ins.
             </p>
@@ -405,7 +438,12 @@ export function Profile() {
                 id="profile-name"
                 className="h-12 rounded-md border border-input bg-transparent px-4 font-k2d text-base text-foreground outline-none transition focus:border-(--green-1) focus:ring-2 focus:ring-(--green-1)/20"
                 value={draft.name}
-                onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    name: event.target.value,
+                  }))
+                }
                 autoComplete="name"
                 required
                 disabled={isSaving}
@@ -415,7 +453,10 @@ export function Profile() {
 
             <div className="grid gap-2">
               <FieldLabel htmlFor="profile-email">E-mail</FieldLabel>
-              <output id="profile-email" className="flex h-12 items-center rounded-md border border-input bg-muted/5 px-4 font-k2d text-base text-foreground">
+              <output
+                id="profile-email"
+                className="flex h-12 items-center rounded-md border border-input bg-muted/5 px-4 font-k2d text-base text-foreground"
+              >
                 {profile.email || "E-mail da sua conta"}
               </output>
               <FieldHint>Usado para acesso por código</FieldHint>
@@ -427,11 +468,18 @@ export function Profile() {
                 id="risk-profile"
                 className="h-12 rounded-md border border-input bg-transparent px-4 font-k2d text-base text-foreground outline-none transition focus:border-(--green-1) focus:ring-2 focus:ring-(--green-1)/20"
                 value={draft.riskProfile}
-                onChange={(event) => setDraft((current) => ({ ...current, riskProfile: event.target.value as RiskProfile }))}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    riskProfile: event.target.value as RiskProfile,
+                  }))
+                }
                 disabled={isSaving}
               >
                 {Object.entries(RISK_PROFILE_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
                 ))}
               </select>
               <FieldHint>Usado pelo motor de alocação</FieldHint>
@@ -447,11 +495,18 @@ export function Profile() {
                   min="1"
                   max="1200"
                   value={draft.horizonMonths}
-                  onChange={(event) => setDraft((current) => ({ ...current, horizonMonths: event.target.value }))}
+                  onChange={(event) =>
+                    setDraft((current) => ({
+                      ...current,
+                      horizonMonths: event.target.value,
+                    }))
+                  }
                   disabled={isSaving}
                   required
                 />
-                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center font-k2d text-sm text-muted">meses</span>
+                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center font-k2d text-sm text-muted">
+                  meses
+                </span>
               </div>
               <FieldHint>Planejamento do investimento</FieldHint>
             </div>
@@ -464,7 +519,12 @@ export function Profile() {
                 inputMode="decimal"
                 placeholder="Opcional"
                 value={draft.monthlyIncome}
-                onChange={(event) => setDraft((current) => ({ ...current, monthlyIncome: event.target.value }))}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    monthlyIncome: event.target.value,
+                  }))
+                }
                 disabled={isSaving}
               />
               <FieldHint>
@@ -476,34 +536,55 @@ export function Profile() {
           </div>
 
           {message ? (
-            <p aria-live="polite" className={`mt-5 font-k2d text-sm ${message.includes("sucesso") ? "text-(--green-1)" : "text-destructive"}`}>
+            <p
+              aria-live="polite"
+              className={`mt-5 font-k2d text-sm ${message.includes("sucesso") ? "text-(--green-1)" : "text-destructive"}`}
+            >
               {message}
             </p>
           ) : null}
 
-          <Button type="submit" size="lg" className="mt-6 w-full sm:w-auto sm:px-6" disabled={isSaving}>
+          <Button
+            type="submit"
+            size="lg"
+            className="mt-6 w-full sm:w-auto sm:px-6"
+            disabled={isSaving}
+          >
             {isSaving ? "Salvando..." : "Salvar perfil"}
           </Button>
         </Card>
 
         <div className="space-y-5">
           <Card className="p-6">
-            <h2 className="font-k2d text-2xl font-semibold text-foreground">Configuração da carteira</h2>
+            <h2 className="font-k2d text-2xl font-semibold text-foreground">
+              Configuração da carteira
+            </h2>
             <p className="mt-3 font-k2d text-base leading-relaxed text-muted">
               Metas e alocação-alvo são gerenciadas nas respectivas áreas.
             </p>
             <dl className="mt-5 grid gap-3 border-t border-border pt-5">
               <div className="flex items-center justify-between gap-4">
-                <dt className="font-k2d text-base text-muted">Metas cadastradas</dt>
-                <dd className="font-k2d text-xl font-semibold text-foreground">{goalsCount}</dd>
+                <dt className="font-k2d text-base text-muted">
+                  Metas cadastradas
+                </dt>
+                <dd className="font-k2d text-xl font-semibold text-foreground">
+                  {goalsCount}
+                </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="font-k2d text-base text-muted">Classes na alocação</dt>
-                <dd className="font-k2d text-xl font-semibold text-foreground">{allocationCount}</dd>
+                <dt className="font-k2d text-base text-muted">
+                  Classes na alocação
+                </dt>
+                <dd className="font-k2d text-xl font-semibold text-foreground">
+                  {allocationCount}
+                </dd>
               </div>
             </dl>
           </Card>
-          <AccessCard onSignOut={() => void signOut()} isSigningOut={isSigningOut} />
+          <AccessCard
+            onSignOut={() => void signOut()}
+            isSigningOut={isSigningOut}
+          />
         </div>
       </form>
     </ProfileShell>

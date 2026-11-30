@@ -14,8 +14,15 @@ import {
   formatCentsBRL,
   type PortfolioEvolutionResult,
 } from "@/lib/history/evolution";
-import { formatarCentavosParaCampo, parseReaisParaCentavos } from "@/lib/format/moeda";
-import { projetarMeta, rotuloMes, type ProjecaoMeta } from "@/lib/goals/projecao";
+import {
+  formatarCentavosParaCampo,
+  parseReaisParaCentavos,
+} from "@/lib/format/moeda";
+import {
+  projetarMeta,
+  rotuloMes,
+  type ProjecaoMeta,
+} from "@/lib/goals/projecao";
 import type { InvestorGoal, InvestorProfile } from "@/lib/types/domain";
 
 type GoalsResponse = {
@@ -96,7 +103,9 @@ function monthLabel(value: string | null) {
 
 function dateSortValue(value: string | undefined) {
   const normalized = monthInputValue(value);
-  return normalized ? Number(normalized.replace("-", "")) : Number.POSITIVE_INFINITY;
+  return normalized
+    ? Number(normalized.replace("-", ""))
+    : Number.POSITIVE_INFINITY;
 }
 
 function priorityLabel(priority: InvestorGoal["priority"]) {
@@ -121,8 +130,13 @@ function currentMonth() {
 
 /** Último check-in da evolução (o de mês mais recente), se houver. */
 function latestMetric(evolution: PortfolioEvolutionResult) {
-  return evolution.periodMetrics.reduce<PortfolioEvolutionResult["periodMetrics"][number] | null>(
-    (latest, metric) => (!latest || metric.referenceMonth > latest.referenceMonth ? metric : latest),
+  return evolution.periodMetrics.reduce<
+    PortfolioEvolutionResult["periodMetrics"][number] | null
+  >(
+    (latest, metric) =>
+      !latest || metric.referenceMonth > latest.referenceMonth
+        ? metric
+        : latest,
     null,
   );
 }
@@ -142,27 +156,38 @@ function projectionText(projection: ProjecaoMeta, contributionCents: number) {
  * Taxa anual (%) da projeção: rendimento estimado pelo motor no último
  * check-in; sem check-in (ou se a leitura falhar), o CDI atual.
  */
-async function loadAnnualRatePct(checkInId: string | null, signal: AbortSignal) {
+async function loadAnnualRatePct(
+  checkInId: string | null,
+  signal: AbortSignal,
+) {
   if (checkInId) {
     try {
-      const response = await fetch(`/api/checkins/${encodeURIComponent(checkInId)}`, {
-        signal,
-        cache: "no-store",
-      });
-      const payload = (await response.json().catch(() => null)) as
-        | { motorResult?: { rendimentoAnualPct?: unknown } | null }
-        | null;
+      const response = await fetch(
+        `/api/checkins/${encodeURIComponent(checkInId)}`,
+        {
+          signal,
+          cache: "no-store",
+        },
+      );
+      const payload = (await response.json().catch(() => null)) as {
+        motorResult?: { rendimentoAnualPct?: unknown } | null;
+      } | null;
       const rate = payload?.motorResult?.rendimentoAnualPct;
-      if (response.ok && typeof rate === "number" && Number.isFinite(rate)) return rate;
+      if (response.ok && typeof rate === "number" && Number.isFinite(rate))
+        return rate;
     } catch (error) {
       if (signal.aborted) throw error;
     }
   }
 
   const response = await fetch("/api/indicators", { signal });
-  const payload = (await response.json().catch(() => null)) as { cdiAnnual?: unknown } | null;
+  const payload = (await response.json().catch(() => null)) as {
+    cdiAnnual?: unknown;
+  } | null;
   const cdi = payload?.cdiAnnual;
-  return response.ok && typeof cdi === "number" && Number.isFinite(cdi) ? cdi : null;
+  return response.ok && typeof cdi === "number" && Number.isFinite(cdi)
+    ? cdi
+    : null;
 }
 
 function GoalsShell({ children }: { children: React.ReactNode }) {
@@ -193,20 +218,10 @@ function GoalsHeader({
           Metas
         </h1>
         <p className="mt-2 max-w-3xl font-k2d text-lg text-muted">
-          Objetivos acompanhados a partir da evolução consolidada da sua carteira.
+          Objetivos acompanhados a partir da evolução consolidada da sua
+          carteira.
         </p>
       </div>
-      {onAdd ? (
-        <Button
-          size="lg"
-          className="w-auto shrink-0 px-5"
-          disabled={disabled}
-          onClick={onAdd}
-        >
-          <Plus aria-hidden="true" />
-          Adicionar meta
-        </Button>
-      ) : null}
     </header>
   );
 }
@@ -223,7 +238,9 @@ function SummaryCard({
   return (
     <Card className="p-6">
       <p className="font-intel text-sm tracking-[0.06em] text-muted">{label}</p>
-      <p className="mt-2 font-k2d text-3xl font-bold text-foreground">{value}</p>
+      <p className="mt-2 font-k2d text-3xl font-bold text-foreground">
+        {value}
+      </p>
       <p className="mt-2 font-k2d text-base text-muted">{detail}</p>
     </Card>
   );
@@ -237,7 +254,13 @@ function StatusMessage({ children }: { children: React.ReactNode }) {
   );
 }
 
-function FieldLabel({ children, htmlFor }: { children: string; htmlFor: string }) {
+function FieldLabel({
+  children,
+  htmlFor,
+}: {
+  children: string;
+  htmlFor: string;
+}) {
   return (
     <label
       className="font-intel text-xs tracking-[0.08em] text-muted uppercase"
@@ -285,7 +308,12 @@ export function Goals() {
           return;
         }
 
-        if (!response.ok || !payload || !("profile" in payload) || !("evolution" in payload)) {
+        if (
+          !response.ok ||
+          !payload ||
+          !("profile" in payload) ||
+          !("evolution" in payload)
+        ) {
           throw new Error(
             payload && "error" in payload && typeof payload.error === "string"
               ? payload.error
@@ -296,7 +324,9 @@ export function Goals() {
         if (!controller.signal.aborted) {
           setState({ status: "ready", data: payload });
           const latest = latestMetric(payload.evolution);
-          setContributionText(latest ? formatarCentavosParaCampo(latest.contributionCents) : "");
+          setContributionText(
+            latest ? formatarCentavosParaCampo(latest.contributionCents) : "",
+          );
           loadAnnualRatePct(latest?.checkInId ?? null, controller.signal)
             .then((rate) => {
               if (!controller.signal.aborted) setAnnualRatePct(rate);
@@ -323,13 +353,21 @@ export function Goals() {
 
   const summary = useMemo(() => {
     if (state.status !== "ready") {
-      return { count: "—", nextDeadline: "—", deadlineDetail: "", targetValue: "—" };
+      return {
+        count: "—",
+        nextDeadline: "—",
+        deadlineDetail: "",
+        targetValue: "—",
+      };
     }
 
     const { goals } = state.data.profile;
     const datedGoals = goals
       .filter((goal) => monthInputValue(goal.targetDate))
-      .sort((left, right) => dateSortValue(left.targetDate) - dateSortValue(right.targetDate));
+      .sort(
+        (left, right) =>
+          dateSortValue(left.targetDate) - dateSortValue(right.targetDate),
+      );
     const totalTargetCents = goals.reduce(
       (total, goal) => total + (goal.targetAmountCents ?? 0),
       0,
@@ -337,7 +375,9 @@ export function Goals() {
 
     return {
       count: String(goals.length),
-      nextDeadline: datedGoals[0] ? monthLabel(datedGoals[0].targetDate ?? null) : "SEM PRAZO",
+      nextDeadline: datedGoals[0]
+        ? monthLabel(datedGoals[0].targetDate ?? null)
+        : "SEM PRAZO",
       deadlineDetail: datedGoals[0]
         ? datedGoals[0].title
         : "Adicione uma data para acompanhar prazos",
@@ -367,7 +407,10 @@ export function Goals() {
     setFormError("");
   }
 
-  async function persistGoals(nextGoals: InvestorGoal[], successMessage: string) {
+  async function persistGoals(
+    nextGoals: InvestorGoal[],
+    successMessage: string,
+  ) {
     if (state.status !== "ready") return false;
 
     const response = await fetch("/api/profile", {
@@ -450,7 +493,9 @@ export function Goals() {
     try {
       const saved = await persistGoals(
         nextGoals,
-        editingIndex === null ? "Meta adicionada com sucesso." : "Meta atualizada com sucesso.",
+        editingIndex === null
+          ? "Meta adicionada com sucesso."
+          : "Meta atualizada com sucesso.",
       );
       if (saved) {
         setIsDialogOpen(false);
@@ -460,7 +505,9 @@ export function Goals() {
       }
     } catch (error) {
       setFormError(
-        error instanceof Error ? error.message : "Não foi possível salvar sua meta.",
+        error instanceof Error
+          ? error.message
+          : "Não foi possível salvar sua meta.",
       );
     } finally {
       setIsSaving(false);
@@ -473,11 +520,15 @@ export function Goals() {
     setDeletingIndex(index);
     setMessage("");
     try {
-      const nextGoals = state.data.profile.goals.filter((_, itemIndex) => itemIndex !== index);
+      const nextGoals = state.data.profile.goals.filter(
+        (_, itemIndex) => itemIndex !== index,
+      );
       await persistGoals(nextGoals, "Meta removida com sucesso.");
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Não foi possível remover sua meta.",
+        error instanceof Error
+          ? error.message
+          : "Não foi possível remover sua meta.",
       );
     } finally {
       setDeletingIndex(null);
@@ -502,7 +553,8 @@ export function Goals() {
             Primeiro, configure seu perfil
           </h2>
           <p className="mt-2 max-w-2xl font-k2d text-base text-muted">
-            Crie seu perfil de investidor para registrar metas e acompanhar a evolução da carteira.
+            Crie seu perfil de investidor para registrar metas e acompanhar a
+            evolução da carteira.
           </p>
           <Button
             render={<Link href="/onboarding" />}
@@ -530,10 +582,12 @@ export function Goals() {
   const latest = latestMetric(evolution);
   const contributionCents = parseReaisParaCentavos(contributionText) ?? 0;
   const showProjection =
-    annualRatePct !== null && profile.goals.some((goal) => goal.targetAmountCents !== undefined);
+    annualRatePct !== null &&
+    profile.goals.some((goal) => goal.targetAmountCents !== undefined);
 
   function projectionFor(goal: InvestorGoal) {
-    if (annualRatePct === null || goal.targetAmountCents === undefined) return null;
+    if (annualRatePct === null || goal.targetAmountCents === undefined)
+      return null;
     return projectionText(
       projetarMeta({
         valorInicialCentavos: latest?.totalValueCents ?? 0,
@@ -551,11 +605,18 @@ export function Goals() {
     <GoalsShell>
       <GoalsHeader onAdd={openCreateDialog} disabled={isSaving} />
 
-      <section aria-label="Resumo das metas" className="mt-8 grid gap-4 md:grid-cols-3">
+      <section
+        aria-label="Resumo das metas"
+        className="mt-8 grid gap-4 md:grid-cols-3"
+      >
         <SummaryCard
           label="METAS CADASTRADAS"
           value={summary.count}
-          detail={profile.goals.length === 1 ? "Objetivo em acompanhamento" : "Objetivos em acompanhamento"}
+          detail={
+            profile.goals.length === 1
+              ? "Objetivo em acompanhamento"
+              : "Objetivos em acompanhamento"
+          }
         />
         <SummaryCard
           label="PRÓXIMO PRAZO"
@@ -572,26 +633,38 @@ export function Goals() {
       <Card className="mt-5 p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
-            <h2 className="font-k2d text-2xl font-semibold text-foreground">Objetivos</h2>
+            <h2 className="font-k2d text-2xl font-semibold text-foreground">
+              Objetivos
+            </h2>
             <p className="mt-2 max-w-3xl font-k2d text-base text-muted">
-              Título, valor-alvo, data e prioridade. O progresso considera o patrimônio do último check-in.
+              Título, valor-alvo, data e prioridade. O progresso considera o
+              patrimônio do último check-in.
             </p>
           </div>
-          <Button size="default" className="w-auto px-4" onClick={openCreateDialog}>
+          <Button
+            size="default"
+            className="w-auto px-4"
+            onClick={openCreateDialog}
+          >
             <Plus aria-hidden="true" />
             Adicionar meta
           </Button>
         </div>
 
         {message ? (
-          <p aria-live="polite" className="mt-4 font-k2d text-sm text-(--green-1)">
+          <p
+            aria-live="polite"
+            className="mt-4 font-k2d text-sm text-(--green-1)"
+          >
             {message}
           </p>
         ) : null}
 
         {showProjection ? (
           <div className="mt-5 grid gap-2 sm:max-w-xs">
-            <FieldLabel htmlFor="goal-monthly-contribution">Aporte mensal</FieldLabel>
+            <FieldLabel htmlFor="goal-monthly-contribution">
+              Aporte mensal
+            </FieldLabel>
             <input
               id="goal-monthly-contribution"
               inputMode="decimal"
@@ -609,11 +682,18 @@ export function Goals() {
         <div className="mt-5 border-t border-border pt-3">
           {profile.goals.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border bg-background px-6 py-10 text-center">
-              <p className="font-k2d text-lg font-medium text-foreground">Nenhuma meta cadastrada ainda.</p>
-              <p className="mx-auto mt-2 max-w-md font-k2d text-base text-muted">
-                Defina um objetivo para acompanhar seu patrimônio em relação ao que você quer conquistar.
+              <p className="font-k2d text-lg font-medium text-foreground">
+                Nenhuma meta cadastrada ainda.
               </p>
-              <Button size="default" className="mt-5 w-auto px-4" onClick={openCreateDialog}>
+              <p className="mx-auto mt-2 max-w-md font-k2d text-base text-muted">
+                Defina um objetivo para acompanhar seu patrimônio em relação ao
+                que você quer conquistar.
+              </p>
+              <Button
+                size="default"
+                className="mt-5 w-auto px-4"
+                onClick={openCreateDialog}
+              >
                 <Plus aria-hidden="true" />
                 Adicionar meta
               </Button>
@@ -629,7 +709,9 @@ export function Goals() {
                   goal.targetAmountCents === undefined
                     ? "sem valor-alvo"
                     : `alvo ${formatCentsBRL(goal.targetAmountCents)}`,
-                  goal.targetDate ? monthLabel(goal.targetDate) : "sem prazo definido",
+                  goal.targetDate
+                    ? monthLabel(goal.targetDate)
+                    : "sem prazo definido",
                 ].join(" · ");
 
                 return (
@@ -637,8 +719,12 @@ export function Goals() {
                     <article className="rounded-xl border border-border px-5 py-4 sm:px-6">
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0">
-                          <h3 className="font-k2d text-lg font-semibold text-foreground">{goal.title}</h3>
-                          <p className="mt-1 font-k2d text-sm text-muted">{detail}</p>
+                          <h3 className="font-k2d text-lg font-semibold text-foreground">
+                            {goal.title}
+                          </h3>
+                          <p className="mt-1 font-k2d text-sm text-muted">
+                            {detail}
+                          </p>
                         </div>
                         <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
                           <p className="font-k2d text-2xl font-semibold text-foreground">
@@ -673,7 +759,8 @@ export function Goals() {
                       </div>
                       {percentage === null || percentage === undefined ? (
                         <p className="mt-3 font-k2d text-sm text-muted">
-                          Defina um valor-alvo para visualizar o progresso desta meta.
+                          Defina um valor-alvo para visualizar o progresso desta
+                          meta.
                         </p>
                       ) : (
                         <div className="mt-4">
@@ -698,7 +785,9 @@ export function Goals() {
                         </div>
                       )}
                       {projection ? (
-                        <p className="mt-1 font-k2d text-sm text-muted">{projection}</p>
+                        <p className="mt-1 font-k2d text-sm text-muted">
+                          {projection}
+                        </p>
                       ) : null}
                     </article>
                   </li>
@@ -710,9 +799,13 @@ export function Goals() {
       </Card>
 
       <Card className="mt-5 p-6">
-        <h2 className="font-k2d text-2xl font-semibold text-foreground">Como o progresso é lido</h2>
+        <h2 className="font-k2d text-2xl font-semibold text-foreground">
+          Como o progresso é lido
+        </h2>
         <p className="mt-3 max-w-4xl font-k2d text-base leading-relaxed text-muted">
-          O percentual compara o patrimônio consolidado do último check-in com o valor-alvo da meta. Metas sem valor ou prazo continuam registradas e podem ser completadas quando fizer sentido para você.
+          O percentual compara o patrimônio consolidado do último check-in com o
+          valor-alvo da meta. Metas sem valor ou prazo continuam registradas e
+          podem ser completadas quando fizer sentido para você.
         </p>
       </Card>
 
@@ -726,12 +819,15 @@ export function Goals() {
             <Dialog.Popup className="relative my-auto w-full max-w-2xl rounded-2xl border border-border bg-card px-6 py-8 shadow-[4px_4px_16px_rgba(0,0,0,0.08)] outline-none sm:px-9">
               <div className="flex items-start justify-between gap-6">
                 <div>
-                  <p className="font-intel text-xs tracking-[0.1em] text-(--green-1) uppercase">Planejamento</p>
+                  <p className="font-intel text-xs tracking-[0.1em] text-(--green-1) uppercase">
+                    Planejamento
+                  </p>
                   <Dialog.Title className="mt-2 font-k2d text-2xl font-semibold tracking-tight text-foreground">
                     {editingIndex === null ? "Adicionar meta" : "Editar meta"}
                   </Dialog.Title>
                   <Dialog.Description className="mt-2 font-k2d text-sm text-muted sm:text-base">
-                    O acompanhamento usa o patrimônio consolidado no seu último check-in.
+                    O acompanhamento usa o patrimônio consolidado no seu último
+                    check-in.
                   </Dialog.Description>
                 </div>
                 <Dialog.Close
@@ -750,7 +846,12 @@ export function Goals() {
                   <input
                     id="goal-title"
                     value={draft.title}
-                    onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))}
+                    onChange={(event) =>
+                      setDraft((current) => ({
+                        ...current,
+                        title: event.target.value,
+                      }))
+                    }
                     disabled={isSaving}
                     maxLength={160}
                     placeholder="Ex.: Reserva de emergência"
@@ -761,24 +862,38 @@ export function Goals() {
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label className="grid gap-2">
-                    <FieldLabel htmlFor="goal-target-amount">Valor-alvo</FieldLabel>
+                    <FieldLabel htmlFor="goal-target-amount">
+                      Valor-alvo
+                    </FieldLabel>
                     <input
                       id="goal-target-amount"
                       inputMode="decimal"
                       value={draft.targetAmount}
-                      onChange={(event) => setDraft((current) => ({ ...current, targetAmount: event.target.value }))}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          targetAmount: event.target.value,
+                        }))
+                      }
                       disabled={isSaving}
                       placeholder="Opcional"
                       className="h-11 rounded-md border border-border bg-transparent px-4 font-k2d text-base text-foreground outline-none transition placeholder:text-muted focus:border-(--green-1) focus:ring-2 focus:ring-(--green-1)/15 disabled:cursor-not-allowed disabled:opacity-50"
                     />
                   </label>
                   <label className="grid gap-2">
-                    <FieldLabel htmlFor="goal-target-date">Data-alvo</FieldLabel>
+                    <FieldLabel htmlFor="goal-target-date">
+                      Data-alvo
+                    </FieldLabel>
                     <input
                       id="goal-target-date"
                       type="month"
                       value={draft.targetDate}
-                      onChange={(event) => setDraft((current) => ({ ...current, targetDate: event.target.value }))}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          targetDate: event.target.value,
+                        }))
+                      }
                       disabled={isSaving}
                       className="h-11 rounded-md border border-border bg-transparent px-4 font-k2d text-base text-foreground outline-none transition focus:border-(--green-1) focus:ring-2 focus:ring-(--green-1)/15 disabled:cursor-not-allowed disabled:opacity-50"
                     />
@@ -788,7 +903,12 @@ export function Goals() {
                     <select
                       id="goal-priority"
                       value={draft.priority}
-                      onChange={(event) => setDraft((current) => ({ ...current, priority: event.target.value as GoalDraft["priority"] }))}
+                      onChange={(event) =>
+                        setDraft((current) => ({
+                          ...current,
+                          priority: event.target.value as GoalDraft["priority"],
+                        }))
+                      }
                       disabled={isSaving}
                       className="h-11 rounded-md border border-border bg-transparent px-4 font-k2d text-base text-foreground outline-none transition focus:border-(--green-1) focus:ring-2 focus:ring-(--green-1)/15 disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -800,15 +920,36 @@ export function Goals() {
                 </div>
 
                 {formError ? (
-                  <p aria-live="polite" className="font-k2d text-sm text-destructive">{formError}</p>
+                  <p
+                    aria-live="polite"
+                    className="font-k2d text-sm text-destructive"
+                  >
+                    {formError}
+                  </p>
                 ) : null}
 
                 <div className="mt-1 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                  <Button type="button" variant="outline" size="lg" className="w-auto px-5" disabled={isSaving} onClick={closeDialog}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    className="w-auto px-5"
+                    disabled={isSaving}
+                    onClick={closeDialog}
+                  >
                     Cancelar
                   </Button>
-                  <Button type="submit" size="lg" className="w-auto px-5" disabled={isSaving}>
-                    {isSaving ? "Salvando..." : editingIndex === null ? "Adicionar meta" : "Salvar alterações"}
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-auto px-5"
+                    disabled={isSaving}
+                  >
+                    {isSaving
+                      ? "Salvando..."
+                      : editingIndex === null
+                        ? "Adicionar meta"
+                        : "Salvar alterações"}
                   </Button>
                 </div>
               </form>
