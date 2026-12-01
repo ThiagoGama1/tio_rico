@@ -5,7 +5,7 @@ Assistente de investimentos que lembra de você e faz a conta certa.
 Projeto do Hack Brasil 2026, trilha **Pagamentos & finanças**, do time Stack Underflow (Vitória/ES).
 
 - **Demo:** https://tio-rico-seven.vercel.app (clique em "Entrar com conta de demonstração", sem cadastro)
-- **Vídeo:** _link do vídeo_
+- **Vídeo:** https://youtu.be/KbDmadVpbFs
 
 ## O problema
 
@@ -47,6 +47,7 @@ O motor fica em [`motor/`](motor/). São funções puras (recebem dados e devolv
 - **Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 + shadcn/ui**
 - **PostgreSQL + Prisma 7** para perfis, carteiras e histórico
 - **Auth.js v5** com login pelo Google e conta de demonstração
+- **Modo claro e escuro**, com botão na tela de login e no menu
 - **API do Banco Central (SGS)** para Selic, CDI e IPCA
 - **Vercel AI SDK + Gemini** para a explicação em JSON estruturado
 - **Firecrawl** para notícias econômicas recentes
